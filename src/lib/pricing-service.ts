@@ -4,7 +4,8 @@ import {
   type ProcessingTier, 
   type ModelPricing,
   isValidModel,
-  isValidTier 
+  normalizeModelName,
+  isValidTier
 } from './pricing-config';
 
 export interface CostCalculation {
@@ -46,7 +47,7 @@ export class PricingService {
       }
       result = null;
     } else {
-      const modelConfig = this.pricingConfig[model];
+      const modelConfig = this.pricingConfig[normalizeModelName(model)];
       if (!modelConfig[tier]) {
         if (process.env.NODE_ENV !== 'test') {
           console.warn(`🟡 [PricingService] Tier ${tier} not available for model ${model}, falling back to standard`);

@@ -28,23 +28,46 @@ export class OpenAITimeoutError extends ApplicationError {
   }
 }
 
-// OpenAI Configuration
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
-const OPENAI_TEXT_MODEL = "gpt-5.6-luna"; // For text-only conversations
-const OPENAI_VISION_MODEL = "gpt-5.6-luna"; // GPT-5.6 Luna also supports image input
-const OPENAI_MAX_COMPLETION_TOKENS = parseInt("2000", 10);
+// AI provider configuration
+// Uses OpenRouter when OPENROUTER_API_KEY is set, otherwise OpenAI directly.
+// Model names come from env so models can be switched without code changes.
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "";
+const USE_OPENROUTER = Boolean(OPENROUTER_API_KEY);
+const AI_API_KEY = USE_OPENROUTER ? OPENROUTER_API_KEY : process.env.OPENAI_API_KEY || "";
+const AI_BASE_URL =
+  process.env.AI_BASE_URL || (USE_OPENROUTER ? "https://openrouter.ai/api/v1" : undefined);
+const DEFAULT_MODEL = USE_OPENROUTER ? "openai/gpt-4o-mini" : "gpt-5.6-luna";
+const OPENAI_TEXT_MODEL = process.env.AI_TEXT_MODEL || DEFAULT_MODEL; // For text-only conversations
+const OPENAI_VISION_MODEL = process.env.AI_VISION_MODEL || OPENAI_TEXT_MODEL; // For requests with images
+// Reasoning models spend part of this budget on thinking, so it is configurable.
+const OPENAI_MAX_COMPLETION_TOKENS = parseInt(process.env.AI_MAX_COMPLETION_TOKENS || "2000", 10);
+const OPENAI_REASONING_EFFORT = (process.env.AI_REASONING_EFFORT || undefined) as
+  | OpenAI.Chat.Completions.ChatCompletionCreateParams["reasoning_effort"]
+  | undefined;
 const OPENAI_TEMPERATURE = parseFloat("0.9");
 
-if (!OPENAI_API_KEY) {
+// Only the gpt-5.x family needs reasoning disabled for function tools.
+function needsReasoningDisabled(model: string): boolean {
+  return /(^|\/)gpt-5/.test(model);
+}
+
+if (!AI_API_KEY) {
   console.error(
-    "Missing OPENAI_API_KEY environment variable. Please set it in your .env.local file."
+    "Missing OPENROUTER_API_KEY (or OPENAI_API_KEY) environment variable. Please set it in your .env.local file."
   );
 }
 
-// Initialize OpenAI client with timeout
+// Initialize client with timeout
 export const openai = new OpenAI({
-  apiKey: OPENAI_API_KEY,
-  timeout: 30000, // 30 second timeout
+  apiKey: AI_API_KEY,
+  baseURL: AI_BASE_URL,
+  timeout: 50000, // 50 second timeout (reasoning models can be slow)
+  defaultHeaders: USE_OPENROUTER
+    ? {
+        "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+        "X-Title": "Meal Maestro",
+      }
+    : undefined,
 });
 
 // Helper function to detect if the current request contains images
@@ -84,7 +107,12 @@ export async function createChatCompletion(
       tools,
       tool_choice: toolChoice || (tools ? "auto" : undefined),
       // Chat Completions only permits this model's function tools without reasoning.
-      reasoning_effort: tools?.length ? "none" : undefined,
+      // Other reasoning models (e.g. Mistral 5 Flash) can't disable reasoning, but
+      // AI_REASONING_EFFORT=low keeps it from using up the whole token budget.
+      reasoning_effort:
+        tools?.length && needsReasoningDisabled(selectedModel)
+          ? "none"
+          : OPENAI_REASONING_EFFORT,
       max_completion_tokens: OPENAI_MAX_COMPLETION_TOKENS,
       temperature: OPENAI_TEMPERATURE,
     });
@@ -94,6 +122,35 @@ export async function createChatCompletion(
     });
 
     const completion = await Promise.race([completionPromise, timeoutPromise]) as OpenAI.Chat.Completions.ChatCompletion;
+
+    if (process.env.AI_DEBUG) {
+      const choice = completion.choices[0];
+      console.log(
+        "🔍 [OpenAI Service] response",
+        JSON.stringify({
+          model: selectedModel,
+          finish: choice?.finish_reason,
+          content: choice?.message?.content?.slice(0, 300) ?? null,
+          toolCalls: choice?.message?.tool_calls?.map((t) =>
+            t.type === "function" ? t.function.name : t.type
+          ),
+          toolsOffered: tools?.length ?? 0,
+          toolChoice,
+          usage: completion.usage,
+        })
+      );
+    }
+
+    if (
+      completion.choices[0]?.finish_reason === "length" &&
+      !completion.choices[0]?.message?.content &&
+      !completion.choices[0]?.message?.tool_calls?.length
+    ) {
+      console.warn(
+        `🟡 [OpenAI Service] ${selectedModel} hit the token limit (${OPENAI_MAX_COMPLETION_TOKENS}) before answering. ` +
+          "Raise AI_MAX_COMPLETION_TOKENS or lower AI_REASONING_EFFORT."
+      );
+    }
 
     // Extract usage data from the response
     const usage: OpenAIUsageData = {
@@ -136,10 +193,10 @@ export async function createChatCompletionLegacy(
 
 // Helper function to validate OpenAI configuration
 export function validateOpenAIConfig(): { valid: boolean; error?: string } {
-  if (!OPENAI_API_KEY) {
+  if (!AI_API_KEY) {
     return {
       valid: false,
-      error: "Missing OPENAI_API_KEY environment variable",
+      error: "Missing OPENROUTER_API_KEY (or OPENAI_API_KEY) environment variable",
     };
   }
 

@@ -11,6 +11,16 @@ export interface ModelPricingConfig {
 }
 
 export const OPENAI_PRICING: Record<string, ModelPricingConfig> = {
+  // OpenRouter model IDs (price per 1M tokens; verify at openrouter.ai/models)
+  'mistralai/mistral-5-flash': {
+    standard: { input: 0.084, output: 0.24 }
+  },
+  'google/gemini-2.5-flash': {
+    standard: { input: 0.30, output: 2.50 }
+  },
+  'google/gemini-2.5-flash-lite': {
+    standard: { input: 0.10, output: 0.40 }
+  },
   // GPT-5 Series
   'gpt-5.6-luna': {
     standard: { input: 0.20, cached_input: 0.02, output: 1.20 }
@@ -208,8 +218,14 @@ export const OPENAI_PRICING: Record<string, ModelPricingConfig> = {
 
 export const DEFAULT_TIER: ProcessingTier = 'standard';
 
+// OpenRouter prefixes OpenAI models with "openai/" (e.g. openai/gpt-4o-mini).
+export function normalizeModelName(model: string): string {
+  if (model in OPENAI_PRICING) return model;
+  return model.startsWith('openai/') ? model.slice('openai/'.length) : model;
+}
+
 export function isValidModel(model: string): boolean {
-  return model in OPENAI_PRICING;
+  return normalizeModelName(model) in OPENAI_PRICING;
 }
 
 export function isValidTier(tier: string): tier is ProcessingTier {
