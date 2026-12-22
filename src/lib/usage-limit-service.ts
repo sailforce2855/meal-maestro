@@ -2,7 +2,7 @@ import { db } from "@/db";
 import { monthlyUsageSummary, usageAlertEvents } from "@/db/schema";
 import { and, eq, gte, count, isNull, sql } from "drizzle-orm";
 import {
-  ALERT_RECIPIENTS,
+  getAlertRecipient,
   ALERT_RETRY_BUFFER_MINUTES,
   AlertLevel,
   MONTHLY_SPEND_CAP_USD,
@@ -333,7 +333,11 @@ export class UsageLimitService {
       level: AlertLevel;
     },
   ): Promise<void> {
-    const [primaryRecipient] = ALERT_RECIPIENTS;
+    const recipient = getAlertRecipient();
+    if (!recipient) {
+      console.warn("[UsageLimitService] ALERT_EMAIL is not set; skipping alert email");
+      return;
+    }
 
     const monthStart =
       context.summary?.month_start ?? this.getMonthStart(new Date());
@@ -346,7 +350,7 @@ export class UsageLimitService {
       brandEmoji: "🍽️",
       brandName: "Meal Maestro",
       tagline: "Your AI-powered recipe companion",
-      supportEmail: "info@meal-maestro.com",
+      supportEmail: recipient,
       currentYear: new Date().getFullYear().toString(),
       levelLabel,
       userId: context.userId,
@@ -361,7 +365,7 @@ export class UsageLimitService {
         subject,
         html,
       },
-      { to: primaryRecipient },
+      { to: recipient },
     );
   }
 

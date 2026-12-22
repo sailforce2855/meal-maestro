@@ -164,6 +164,7 @@ describe("UsageLimitService alerts", () => {
   beforeEach(() => {
     vi.useFakeTimers().setSystemTime(new Date("2024-06-15T12:00:00Z"));
     getSendEmailMock().mockClear();
+    vi.stubEnv("ALERT_EMAIL", "owner@example.com");
     insertedAlertEvents = [];
     updateSets = [];
     selectSummaryResult = null;
@@ -175,6 +176,7 @@ describe("UsageLimitService alerts", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
   });
 
   it("enforces limit and dispatches spend alerts when threshold reached", async () => {
@@ -310,6 +312,7 @@ describe("UsageLimitService alerts", () => {
     expect(getSendEmailMock().mock.calls[0]?.[0]).toMatchObject({
       subject: expect.stringContaining("Rate limit activity"),
     });
+    expect(getSendEmailMock().mock.calls[0]?.[1]).toEqual({ to: "owner@example.com" });
 
     // Should update rateLimitEmailSentAt
     expect(updateSets).toHaveLength(1);
@@ -325,5 +328,14 @@ describe("UsageLimitService alerts", () => {
       userId: "user-3",
       details: { endpoint: "recipes.chat" },
     });
+  });
+
+  it("sends no email when ALERT_EMAIL is not configured", async () => {
+    vi.stubEnv("ALERT_EMAIL", "");
+
+    await usageService.recordRateLimitViolation("user-4", "recipes.chat");
+
+    expect(getSendEmailMock()).not.toHaveBeenCalled();
+    expect(insertedAlertEvents).toHaveLength(1);
   });
 });

@@ -201,7 +201,7 @@ Skip this if you are happy with email + password login. The Google button will n
    RESEND_REPLY_TO=you@example.com
    ```
 3. The app validates these three values when email-using/AI routes load. If you are not setting up Resend yet, use placeholder values locally (for example `RESEND_API_KEY=re_placeholder`, `RESEND_FROM_EMAIL=noreply@example.com`, `RESEND_REPLY_TO=noreply@example.com`) — the app will start, but real alert emails will not send.
-4. Alert emails currently go to `info@meal-maestro.com` in `src/config/usage-limits.ts` (`ALERT_RECIPIENTS`). Change that to your own address if you configure Resend.
+4. Set `ALERT_EMAIL` to the address that should receive AI usage/cost alerts. Without it, no alert emails are sent.
 
 ---
 
@@ -280,7 +280,7 @@ These are maintainer-specific defaults that may be worth changing in your fork:
 
 - `next.config.ts`: `allowedDevOrigins` contains the maintainer's NAS hostname (harmless, can be removed); `images.remotePatterns` allows `images.meal-maestro.com` and `**.r2.dev`.
 - Branding/contact strings and fallback URLs (`https://meal-maestro.com`) appear in `src/app/layout.tsx`, `src/lib/seo/`, `src/messages/`, and email locales/templates; set `NEXT_PUBLIC_APP_URL` to your own URL to avoid wrong canonical/SEO links.
-- Alert recipient: `src/config/usage-limits.ts` → `ALERT_RECIPIENTS`.
+- Alert recipient: the `ALERT_EMAIL` environment variable.
 - Manifest/branding: `public/manifest.json`.
 - Old maintainer-specific instructions about pulling env vars with `npx vercel env pull` only work for someone with access to the original Vercel project — use `.env.example` + this guide instead.
 
