@@ -13,6 +13,8 @@
 
   "captureTitleLine1": "Capture Every Recipe",
   "captureTitleLine2": "From Anywhere",
+  "recipeScreenshotAlt": "A recipe with photo and labels in Meal Maestro",
+  "aiScreenshotAlt": "The recipe assistant suggesting three ideas with zucchini, lemon and feta",
   "captureDescription": "Bring in recipes from links, photos, or raw text. AI extracts ingredients, steps, and structure so you can spend more time cooking.",
   "featureUrlImportTitle": "URL Import",
   "featureUrlImportDesc": "Paste a link and get a clean, structured recipe in seconds",

@@ -1,7 +1,7 @@
 "use client";
 
 import "./homepage.css";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/app/i18n/routing";
 import { useAuth } from "@/lib/auth-context";
@@ -29,6 +29,25 @@ import {
   LocalizedJsonLdSchema,
   useLocalizedSchemas,
 } from "@/components/seo/localized-json-ld-schema";
+
+function PhoneFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-[340px] sm:max-w-[300px]">
+      <div className="relative block aspect-[1707/3420]">
+        <div className="absolute left-[6.5%] right-[6.5%] top-[3%] bottom-[3%]">
+          {children}
+        </div>
+        <Image
+          src="/video/iphone-template.png"
+          alt=""
+          fill
+          sizes="(max-width: 1024px) 360px, 460px"
+          className="pointer-events-none absolute inset-0 z-10 object-contain"
+        />
+      </div>
+    </div>
+  );
+}
 
 function HomeContent() {
   const { user, profile, loading, signOut } = useAuth();
@@ -245,10 +264,15 @@ function HomeContent() {
 
               <div className="lg:col-span-5">
                 <ScrollAnimation animation="fadeIn" delay={0.2}>
-                  <VideoDemo
-                  // videoSrc="/videos/recipe-import-demo.mp4"
-                  // posterSrc="/videos/recipe-import-poster.jpg"
-                  />
+                  <PhoneFrame>
+                    <Image
+                      src="/homepage/nl/recipe.webp"
+                      alt={t("recipeScreenshotAlt")}
+                      fill
+                      sizes="300px"
+                      className="rounded-[34px] object-cover object-top shadow-xl"
+                    />
+                  </PhoneFrame>
                 </ScrollAnimation>
               </div>
             </div>
@@ -261,10 +285,15 @@ function HomeContent() {
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
               <div className="order-2 lg:order-1 lg:col-span-5">
                 <ScrollAnimation animation="fadeIn" delay={0.2}>
-                  <VideoDemo
-                  // videoSrc="/videos/ai-chat-demo.mp4"
-                  // posterSrc="/videos/ai-chat-poster.jpg"
-                  />
+                  <PhoneFrame>
+                    <Image
+                      src="/homepage/nl/ai-assistant.webp"
+                      alt={t("aiScreenshotAlt")}
+                      fill
+                      sizes="300px"
+                      className="rounded-[34px] object-cover object-top shadow-xl"
+                    />
+                  </PhoneFrame>
                 </ScrollAnimation>
               </div>
               <div className="order-1 lg:order-2 lg:col-span-7 space-y-8">
@@ -343,36 +372,25 @@ function HomeContent() {
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
               <div className="lg:col-span-5 lg:order-2">
                 <ScrollAnimation animation="fadeIn" delay={0.2}>
-                  <div className="mx-auto w-full max-w-[340px] sm:max-w-[300px]">
-                    <div className="relative block aspect-[1707/3420]">
-                      <div className="absolute left-[6.5%] right-[6.5%] top-[3%] bottom-[3%]">
-                        <VideoDemo
-                          disableDefaultContainerChrome
-                          className="h-full w-full rounded-[34px] bg-black shadow-xl"
-                          videoClassName="h-full w-full object-cover"
-                          posterSrc="/video/nl/search-poster.webp"
-                          sources={[
-                            {
-                              src: "/video/nl/search.webm",
-                              type: "video/webm",
-                            },
-                            { src: "/video/nl/search.mp4", type: "video/mp4" },
-                          ]}
-                          showControls={false}
-                          loop
-                          muted
-                          playWhenInView
-                        />
-                      </div>
-                      <Image
-                        src="/video/iphone-template.png"
-                        alt="Phone frame"
-                        fill
-                        sizes="(max-width: 1024px) 360px, 460px"
-                        className="pointer-events-none absolute inset-0 z-10 object-contain"
-                      />
-                    </div>
-                  </div>
+                  <PhoneFrame>
+                    <VideoDemo
+                      disableDefaultContainerChrome
+                      className="h-full w-full rounded-[34px] bg-black shadow-xl"
+                      videoClassName="h-full w-full object-cover"
+                      posterSrc="/video/nl/search-poster.webp"
+                      sources={[
+                        {
+                          src: "/video/nl/search.webm",
+                          type: "video/webm",
+                        },
+                        { src: "/video/nl/search.mp4", type: "video/mp4" },
+                      ]}
+                      showControls={false}
+                      loop
+                      muted
+                      playWhenInView
+                    />
+                  </PhoneFrame>
                 </ScrollAnimation>
               </div>
               <div className="lg:col-span-7 lg:order-1 space-y-8">

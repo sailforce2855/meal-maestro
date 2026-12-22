@@ -101,7 +101,7 @@ Double-check the output with `file public/video/nl/recipe-import-poster.webp`; i
 
 ### 7. Wire the Video into the Homepage
 
-Replace the placeholder `VideoDemo` call in `src/app/[locale]/page-client.tsx` with the new sources. Use the existing search demo as a template.
+The recipe and AI sections show screenshots from `public/homepage/nl/`. To use a clip instead, replace the `Image` inside `PhoneFrame` in `src/app/[locale]/page-client.tsx` with a `VideoDemo`. Use the existing search demo as a template.
 
 ```tsx
 <VideoDemo
