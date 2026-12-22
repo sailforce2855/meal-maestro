@@ -93,8 +93,8 @@ export function ScrollAnimation({
     }
 
     if (animation === "textReveal") {
-      // Final visible state matching keyframe end state
-      return `${base} ${durationClass} opacity-100 translate-y-0 [clip-path:inset(0_0_0_0)]`;
+      // Negative bottom inset keeps descenders (g, j, p) from being cut off
+      return `${base} ${durationClass} opacity-100 translate-y-0 [clip-path:inset(0_0_-20%_0)]`;
     }
 
     return `${base} ${durationClass} opacity-100 translate-x-0 translate-y-0 scale-100`;
@@ -118,6 +118,16 @@ export function ScrollAnimation({
     }
     return {};
   };
+
+  if (animation === "textReveal") {
+    // The hidden state is fully clipped, and browsers report a fully clipped
+    // element as never intersecting. Observe an unclipped wrapper instead.
+    return (
+      <div ref={elementRef}>
+        <div className={cn(getAnimationClasses(), className)}>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div
