@@ -6,14 +6,16 @@
   button:not(.print-show),
   .recipe-image-upload,
   header,
-  footer {
+  footer,
+  .tsqd-parent-container,
+  nextjs-portal {
     display: none !important;
   }
 
   /* Page setup */
   @page {
     margin: 0.5in;
-    size: letter;
+    size: A4;
   }
 
   /* Clean layout for print */

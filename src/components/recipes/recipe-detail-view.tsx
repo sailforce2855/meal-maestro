@@ -43,11 +43,7 @@ import type {
   RecipeNutritionValues,
   RecipeIngredient,
 } from "@/types/recipe";
-import {
-  formatFraction,
-  normalizeIngredientUnit,
-  pluralizeUnit,
-} from "@/lib/recipe-utils";
+import { getIngredientDisplay } from "@/lib/ingredient-display";
 import { processInstructions } from "@/lib/utils";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
 import { UrlDetector } from "@/lib/url-detector";
@@ -84,6 +80,7 @@ interface RecipeDetailViewProps {
   onMarkAsEatenOnDate?: (date: Date) => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  onPrint: () => void;
   renderImage?: React.ReactNode;
   isLoading?: boolean;
   errorMessage?: string | null;
@@ -124,6 +121,7 @@ export function RecipeDetailView({
   onMarkAsEatenOnDate,
   onEdit,
   onDelete,
+  onPrint,
   renderImage,
   isLoading = false,
   errorMessage = null,
@@ -178,55 +176,15 @@ export function RecipeDetailView({
     }
 
     return ingredients.map((ingredient, index) => {
-      let amountText = "";
-      let ingredientNameWithNotes = ingredient.name;
-
-      const hasAmount =
-        ingredient.amount !== null && Number.isFinite(ingredient.amount);
-
-      if (hasAmount && ingredient.amount !== null) {
-        const smartResult = normalizeIngredientUnit(
-          ingredient.amount,
-          ingredient.unit
-        );
-        const finalAmount = smartResult?.amount ?? ingredient.amount;
-        const finalUnit = smartResult?.unit ?? ingredient.unit;
-        const pluralizedUnit = pluralizeUnit(finalUnit, finalAmount);
-
-        amountText = formatFraction(finalAmount);
-        if (pluralizedUnit) {
-          const standardUnits = [
-            "g",
-            "kg",
-            "ml",
-            "l",
-            "tbsp",
-            "tsp",
-            "clove",
-            "cloves",
-          ];
-          const isStandardUnit = standardUnits.includes(pluralizedUnit);
-          const translatedUnit = isStandardUnit
-            ? tUnits(pluralizedUnit) || pluralizedUnit
-            : pluralizedUnit;
-          amountText += ` ${translatedUnit}`;
-        }
-
-        if (finalAmount > 1) {
-          ingredientNameWithNotes = ingredientFormatter.pluralizeIngredientName(
-            ingredient.name
-          );
-        } else if (finalAmount === 1) {
-          ingredientNameWithNotes =
-            ingredientFormatter.singularizeIngredientName(ingredient.name);
-        }
-      } else if (ingredient.unit) {
-        amountText = tUnits(ingredient.unit) || ingredient.unit;
-      }
-
-      if (ingredient.notes) {
-        ingredientNameWithNotes += ` (${ingredient.notes})`;
-      }
+      const display = getIngredientDisplay(
+        ingredient,
+        ingredientFormatter,
+        tUnits
+      );
+      const amountText = display.amount;
+      const ingredientNameWithNotes = display.notes
+        ? `${display.name} (${display.notes})`
+        : display.name;
 
       if (showCheckboxes) {
         return (
@@ -494,7 +452,7 @@ export function RecipeDetailView({
                         type="button"
                         variant="outline"
                         size="icon"
-                        onClick={() => window.print()}
+                        onClick={onPrint}
                         title={t("printRecipe")}
                         aria-label={t("printRecipe")}
                       >

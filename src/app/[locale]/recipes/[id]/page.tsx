@@ -91,6 +91,13 @@ export default function RecipeDetailPage() {
     }
   };
 
+  const handlePrint = () => {
+    if (!recipe) return;
+    const servings = (displayRecipe ?? recipe).servings;
+    const query = servings === recipe.servings ? "" : `?servings=${servings}`;
+    router.push(`/recipes/${recipe.id}/print${query}`);
+  };
+
   const handleDelete = async () => {
     if (!recipe || !confirm(t("confirmDelete"))) return;
 
@@ -260,6 +267,7 @@ export default function RecipeDetailPage() {
       onMarkAsEatenOnDate={(date) => handleMarkEaten(date)}
       onEdit={handleEdit}
       onDelete={handleDelete}
+      onPrint={handlePrint}
       headerActions={headerActions}
       onServingChange={(scaledRecipe) => setDisplayRecipe(scaledRecipe)}
       renderImage={
