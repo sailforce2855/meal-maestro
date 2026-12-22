@@ -45,6 +45,11 @@ const OPENAI_REASONING_EFFORT = (process.env.AI_REASONING_EFFORT || undefined) a
   | OpenAI.Chat.Completions.ChatCompletionCreateParams["reasoning_effort"]
   | undefined;
 const OPENAI_TEMPERATURE = parseFloat("0.9");
+// OpenRouter-only: never route to providers that collect user data. If no provider
+// qualifies, the request fails instead of falling back to one that does.
+const OPENROUTER_OPTIONS = USE_OPENROUTER
+  ? { provider: { data_collection: "deny" as const } }
+  : {};
 
 // Only the gpt-5.x family needs reasoning disabled for function tools.
 function needsReasoningDisabled(model: string): boolean {
@@ -115,6 +120,7 @@ export async function createChatCompletion(
           : OPENAI_REASONING_EFFORT,
       max_completion_tokens: OPENAI_MAX_COMPLETION_TOKENS,
       temperature: OPENAI_TEMPERATURE,
+      ...OPENROUTER_OPTIONS,
     });
 
     const timeoutPromise = new Promise((_, reject) => {
