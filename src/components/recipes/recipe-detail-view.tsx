@@ -745,10 +745,9 @@ export function RecipeDetailView({
 
               <div className="print:hidden flex justify-center mt-4">
                 {selectionMode ? (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     <Button
                       variant="outline"
-                      size="sm"
                       onClick={exitSelectionMode}
                       disabled={addToListLoading}
                     >
@@ -756,7 +755,6 @@ export function RecipeDetailView({
                       {tShopping("cancel")}
                     </Button>
                     <Button
-                      size="sm"
                       onClick={handleAdd}
                       disabled={addToListLoading || selectedCount === 0}
                     >
@@ -769,11 +767,7 @@ export function RecipeDetailView({
                     </Button>
                   </div>
                 ) : (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={enterSelectionMode}
-                  >
+                  <Button onClick={enterSelectionMode}>
                     <ShoppingCart className="h-4 w-4 mr-2" />
                     {tShopping("addToList")}
                   </Button>
