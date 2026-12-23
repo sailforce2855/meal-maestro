@@ -566,26 +566,9 @@ export function RecipeDetailView({
                       {typeof recipe.total_time === "number" ? (
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-primary" />
-                          <span className="text-foreground">
-                            {(() => {
-                              const waitingTime =
-                                typeof recipe.prep_time === "number"
-                                  ? recipe.total_time - recipe.prep_time
-                                  : recipe.total_time;
-                              if (
-                                typeof waitingTime === "number" &&
-                                waitingTime > 0 &&
-                                typeof recipe.prep_time === "number"
-                              ) {
-                                return `${waitingTime} ${t(
-                                  "minutesShort"
-                                )}. ${t("totalTimeLabel").toLowerCase()}`;
-                              }
-                              return `${recipe.total_time} ${t(
-                                "minutesShort"
-                              )}. ${t("totalTimeLabel").toLowerCase()}`;
-                            })()}
-                          </span>
+                          <span className="text-foreground">{`${recipe.total_time} ${t(
+                            "minutesShort"
+                          )}. ${t("totalTimeLabel").toLowerCase()}`}</span>
                         </div>
                       ) : null}
                     </div>
