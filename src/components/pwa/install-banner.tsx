@@ -55,7 +55,7 @@ export function PWAInstallBanner() {
   return (
     <>
       {/* Install Banner */}
-      <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-sm">
+      <div data-app-chrome className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-sm">
         <div className="rounded-lg border bg-card p-4 shadow-lg">
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0">

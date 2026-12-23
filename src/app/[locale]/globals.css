@@ -434,6 +434,11 @@
     margin: 0.5rem 0;
   }
 
+  /* Views that need the whole screen, such as cooking, hide the app around them. */
+  body:has([data-focus-view]) [data-app-chrome] {
+    display: none;
+  }
+
   /* Touch target utility for mobile accessibility */
   .touch-target {
     min-height: 44px;

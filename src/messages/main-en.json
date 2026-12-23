@@ -171,6 +171,14 @@
     "deleting": "Deleting...",
     "deleteDetail": "Delete",
     "printRecipe": "Print Recipe",
+    "cookView": {
+      "start": "Cook",
+      "stop": "Stop",
+      "screenStaysOn": "Screen stays on",
+      "next": "Go to next: {title}",
+      "previous": "Back to: {title}",
+      "clear": "Clear all ticks"
+    },
     "printPreview": {
       "title": "Print preview",
       "size": "Size",

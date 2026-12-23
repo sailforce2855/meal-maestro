@@ -18,6 +18,7 @@ import {
   Calendar,
   CalendarDays,
   Clock,
+  CookingPot,
   Edit,
   Loader2,
   Printer,
@@ -81,6 +82,7 @@ interface RecipeDetailViewProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onPrint: () => void;
+  onCook: () => void;
   renderImage?: React.ReactNode;
   isLoading?: boolean;
   errorMessage?: string | null;
@@ -122,6 +124,7 @@ export function RecipeDetailView({
   onEdit,
   onDelete,
   onPrint,
+  onCook,
   renderImage,
   isLoading = false,
   errorMessage = null,
@@ -437,6 +440,10 @@ export function RecipeDetailView({
 
                   {(onEdit || onDelete || additionalActionButtons) && (
                     <div className="flex items-center gap-2 flex-wrap">
+                      <Button type="button" variant="outline" onClick={onCook}>
+                        <CookingPot className="mr-2 h-4 w-4" />
+                        {t("cookView.start")}
+                      </Button>
                       {onEdit && (
                         <Button
                           variant="outline"

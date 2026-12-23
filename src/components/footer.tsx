@@ -7,7 +7,7 @@ export function Footer() {
   const t = useTranslations("footer");
 
   return (
-    <footer className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 mt-auto">
+    <footer data-app-chrome className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 mt-auto">
       <div className="container mx-auto px-4 py-4">
         <div className="flex justify-center items-center space-x-6">
           <Link 

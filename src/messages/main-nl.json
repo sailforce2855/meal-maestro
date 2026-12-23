@@ -171,6 +171,14 @@
     "deleting": "Verwijderen...",
     "deleteDetail": "Verwijderen",
     "printRecipe": "Recept Afdrukken",
+    "cookView": {
+      "start": "Koken",
+      "stop": "Stoppen",
+      "screenStaysOn": "Scherm blijft aan",
+      "next": "Naar volgende: {title}",
+      "previous": "Terug naar: {title}",
+      "clear": "Alle vinkjes wissen"
+    },
     "printPreview": {
       "title": "Afdrukvoorbeeld",
       "size": "Grootte",
