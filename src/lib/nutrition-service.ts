@@ -2,6 +2,7 @@ import {
   createChatCompletion,
   type OpenAIUsageData,
 } from "@/lib/openai-service";
+import { buildCacheKey } from "@/lib/nutrition-cache-key";
 import {
   RecipeInput,
   RecipeNutrition,
@@ -167,22 +168,6 @@ function buildNutritionValues(
   });
 
   return result as RecipeNutritionValues;
-}
-
-export function buildCacheKey(recipe: NutritionFetchOptions["recipe"]): string {
-  const sortedIngredients = [...recipe.ingredients]
-    .map((ing) => ({
-      name: ing.name.trim().toLowerCase(),
-      amount: ing.amount ?? 0,
-      unit: ing.unit?.trim().toLowerCase() ?? "",
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  return JSON.stringify({
-    title: recipe.title.trim().toLowerCase(),
-    servings: recipe.servings,
-    ingredients: sortedIngredients,
-  });
 }
 
 export class NutritionService {

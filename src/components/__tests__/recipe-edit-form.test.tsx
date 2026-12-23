@@ -59,10 +59,6 @@ vi.mock("@/components/recipe-edit/components/categorized-tag-selector", () => ({
   CategorizedTagSelector: () => <div>Tags</div>,
 }));
 
-vi.mock("@/components/recipe-edit/components/nutrition-section", () => ({
-  NutritionSection: () => <div>Nutrition</div>,
-}));
-
 vi.mock("@/components/recipe-edit/components/form-layout-renderer", () => ({
   FormLayoutRenderer: ({
     children,

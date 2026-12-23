@@ -343,7 +343,8 @@
         "title": "Add ingredients first",
         "body": "We need at least one ingredient with a name before estimating nutrition."
       },
-      "stale": "Ingredients or servings changed since the last estimate. Refresh to keep numbers accurate.",
+      "staleTitle": "Nutrition is outdated",
+      "stale": "Ingredients or servings changed since the last estimate. Recalculate for up-to-date numbers.",
       "errorTitle": "Could not fetch nutrition",
       "errorFallback": "Unable to calculate nutrition right now. Please try again later.",
       "emptyState": "No nutrition data yet. Fetch values once you are ready.",

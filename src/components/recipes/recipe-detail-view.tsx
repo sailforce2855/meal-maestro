@@ -45,6 +45,7 @@ import type {
   RecipeIngredient,
 } from "@/types/recipe";
 import { getIngredientDisplay } from "@/lib/ingredient-display";
+import { isNutritionOutdated } from "@/lib/nutrition-cache-key";
 import { processInstructions } from "@/lib/utils";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
 import { UrlDetector } from "@/lib/url-detector";
@@ -145,8 +146,10 @@ export function RecipeDetailView({
   const showNeedsIngredientsAlert = Boolean(
     showFetchButton && !canFetchNutrition
   );
+  // The stored recipe: choosing other servings does not change a portion.
+  const nutritionOutdated = isNutritionOutdated(recipe);
   const showAnyNutritionAlert = Boolean(
-    nutritionError || showNeedsIngredientsAlert
+    nutritionOutdated || nutritionError || showNeedsIngredientsAlert
   );
   const hasSections =
     Array.isArray(displayRecipe.sections) && displayRecipe.sections.length > 0;
@@ -902,6 +905,16 @@ export function RecipeDetailView({
 
                   {showAnyNutritionAlert && (
                     <div className="space-y-4">
+                      {nutritionOutdated && (
+                        <Alert className="border-warning/30 bg-warning/10">
+                          <AlertTriangle className="h-4 w-4 text-warning" />
+                          <AlertTitle>{tNutrition("staleTitle")}</AlertTitle>
+                          <AlertDescription>
+                            {tNutrition("stale")}
+                          </AlertDescription>
+                        </Alert>
+                      )}
+
                       {nutritionError && (
                         <Alert variant="destructive">
                           <AlertTriangle className="h-4 w-4" />

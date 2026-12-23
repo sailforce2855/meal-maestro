@@ -1,6 +1,7 @@
 import type { Mock } from 'vitest';
 import type { RecipeNutrition } from "@/types/recipe";
-import { NutritionService, buildCacheKey } from "@/lib/nutrition-service";
+import { buildCacheKey } from "@/lib/nutrition-cache-key";
+import { NutritionService } from "@/lib/nutrition-service";
 import { createChatCompletion } from "@/lib/openai-service";
 
 vi.mock("@/lib/openai-service", () => ({
@@ -123,7 +124,7 @@ describe("NutritionService", () => {
   });
 
   it("reuses recipe nutrition when cache key matches and forceRefresh is false", async () => {
-    const cacheKey = buildCacheKey({ ...baseRecipe, nutrition: null });
+    const cacheKey = buildCacheKey(baseRecipe);
     const existingNutrition: RecipeNutrition = {
       perPortion: {
         calories: 200,

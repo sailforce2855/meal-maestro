@@ -128,7 +128,6 @@ export default function AddRecipePage() {
         conversationId={conversationId}
         conversationStore={conversationStore}
         conversationGreetingContext="recipe-builder"
-        showNutrition={false}
         enableChatReset
       />
     </PageWrapper>

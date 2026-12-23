@@ -6,7 +6,6 @@ import {
   RecipeInput,
   RecipeIngredient,
   RecipeSeason,
-  RecipeNutrition,
   RecipeSection,
 } from "@/types/recipe";
 import { validateRecipeInput } from "@/lib/recipe-utils";
@@ -26,7 +25,6 @@ import { SectionsSection } from "./recipe-edit/components/sections-section";
 import { MetadataSection } from "./recipe-edit/components/metadata-section";
 import { CategorizedTagSelector } from "./recipe-edit/components/categorized-tag-selector";
 import { FormLayoutRenderer } from "./recipe-edit/components/form-layout-renderer";
-import { NutritionSection } from "./recipe-edit/components/nutrition-section";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface RecipeEditFormProps {
@@ -40,7 +38,6 @@ interface RecipeEditFormProps {
   conversationId?: string;
   conversationStore?: ConversationStore;
   conversationGreetingContext?: string;
-  showNutrition?: boolean;
   enableChatReset?: boolean;
 }
 
@@ -63,7 +60,6 @@ export function RecipeEditForm({
   conversationId,
   conversationStore,
   conversationGreetingContext,
-  showNutrition = true,
   enableChatReset = false,
 }: RecipeEditFormProps) {
   const t = useTranslations("recipeForm");
@@ -109,7 +105,6 @@ export function RecipeEditForm({
   const [useSections, setUseSections] = useState<boolean>(hasSectionsInitially);
   const [errors, setErrors] = useState<string[]>([]);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [nutritionStale, setNutritionStale] = useState(false);
 
   // Auto-save hook replaces global state pattern
   useAutoSave({
@@ -165,28 +160,13 @@ export function RecipeEditForm({
 
   const handleIngredientsChange = useCallback(
     (ingredients: RecipeIngredient[]) => {
-      setFormData((prev) => {
-        if (prev.nutrition) {
-          setNutritionStale(true);
-        }
-        return { ...prev, ingredients };
-      });
+      setFormData((prev) => ({ ...prev, ingredients }));
     },
     []
   );
 
   const handleFormDataChange = useCallback((updates: Partial<RecipeInput>) => {
-    setFormData((prev) => {
-      if (
-        prev.nutrition &&
-        "servings" in updates &&
-        typeof updates.servings === "number" &&
-        updates.servings !== prev.servings
-      ) {
-        setNutritionStale(true);
-      }
-      return { ...prev, ...updates };
-    });
+    setFormData((prev) => ({ ...prev, ...updates }));
   }, []);
 
   const handleSectionsChange = useCallback(
@@ -203,10 +183,6 @@ export function RecipeEditForm({
               .map((section) => section.instructions)
               .filter(Boolean)
               .join("\n\n");
-
-        if (prev.nutrition) {
-          setNutritionStale(true);
-        }
 
         return {
           ...prev,
@@ -226,9 +202,6 @@ export function RecipeEditForm({
       const enableSections = Boolean(checked);
       setUseSections(enableSections);
       setFormData((prev) => {
-        if (prev.nutrition) {
-          setNutritionStale(true);
-        }
         if (enableSections) {
           const initialSections =
             prev.sections && prev.sections.length > 0
@@ -293,9 +266,6 @@ export function RecipeEditForm({
 
   const handleAddSection = useCallback(() => {
     setFormData((prev) => {
-      if (prev.nutrition) {
-        setNutritionStale(true);
-      }
       const nextSections: RecipeSection[] = [
         ...(prev.sections || []),
         {
@@ -321,28 +291,6 @@ export function RecipeEditForm({
       };
     });
   }, [t]);
-
-  const handleNutritionFetched = useCallback(
-    ({
-      nutrition,
-      cacheHit,
-    }: {
-      nutrition: RecipeNutrition;
-      cacheHit: boolean;
-    }) => {
-      setFormData((prev) => ({
-        ...prev,
-        nutrition,
-      }));
-      setNutritionStale(false);
-      if (!cacheHit) {
-        setErrors((prev) =>
-          prev.filter((message) => !message.toLowerCase().includes("nutrition"))
-        );
-      }
-    },
-    []
-  );
 
   const FormSections = useMemo(
     () => (
@@ -423,18 +371,6 @@ export function RecipeEditForm({
           onFormDataChange={handleFormDataChange}
           disabled={loading}
         />
-
-        {showNutrition && (
-          <NutritionSection
-            recipeId={recipe.id}
-            ingredients={formData.ingredients}
-            servings={formData.servings}
-            nutrition={formData.nutrition}
-            isStale={nutritionStale}
-            onFetchComplete={handleNutritionFetched}
-            disabled={loading}
-          />
-        )}
 
         {errors.length > 0 && (
           <Alert variant="destructive">
@@ -526,9 +462,6 @@ export function RecipeEditForm({
       onCancel,
       recipe.id,
       t,
-      nutritionStale,
-      handleNutritionFetched,
-      showNutrition,
     ]
   );
 
@@ -629,28 +562,12 @@ export function RecipeEditForm({
           onFormDataChange={handleFormDataChange}
           disabled={loading}
         />
-
-        {showNutrition && (
-          <NutritionSection
-            recipeId={recipe.id}
-            ingredients={formData.ingredients}
-            servings={formData.servings}
-            nutrition={formData.nutrition}
-            isStale={nutritionStale}
-            onFetchComplete={handleNutritionFetched}
-            disabled={loading}
-          />
-        )}
       </>
     ),
     [
       formData,
       handleFormDataChange,
       loading,
-      nutritionStale,
-      handleNutritionFetched,
-      recipe.id,
-      showNutrition,
       useSections,
     ]
   );
