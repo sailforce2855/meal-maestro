@@ -53,7 +53,9 @@ export default function RecipesPage() {
     <PageWrapper>
       <PageHeader
         title={t("title")}
-        subtitle={t("description")}
+        subtitle={
+          data ? `${t("description")} (${recipes.length})` : t("description")
+        }
         recipes={recipes}
         showBackButton={false}
         actions={
