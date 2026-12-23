@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { useRecipeNutritionMutation } from "@/lib/hooks/use-recipes-query";
 import { RecipeIngredient, RecipeNutrition } from "@/types/recipe";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,9 +60,11 @@ export function NutritionSection({
 }: NutritionSectionProps) {
   const t = useTranslations("recipeForm.nutrition");
   const locale = useLocale();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [cacheHit, setCacheHit] = useState<boolean | null>(null);
+  const {
+    mutateAsync: estimateNutrition,
+    isPending: loading,
+    isError,
+  } = useRecipeNutritionMutation();
 
   const nutrientDefinitions: NutrientDefinition[] = useMemo(
     () => [
@@ -142,57 +145,22 @@ export function NutritionSection({
       ? t("fetch")
       : t("refetch");
 
-  const handleFetch = useCallback(
-    async (forceRefresh = false) => {
-      if (!recipeId || loading) {
-        return;
-      }
-      setLoading(true);
-      setError(null);
-      setCacheHit(null);
+  const handleFetch = async () => {
+    if (!recipeId || loading) return;
 
-      try {
-        const response = await fetch(`/api/recipes/${recipeId}/nutrition`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            locale,
-            forceRefresh,
-          }),
-        });
-
-        const payload = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            typeof payload?.error === "string"
-              ? payload.error
-              : t("errorFallback")
-          );
-        }
-
-        if (!payload?.nutrition) {
-          throw new Error(t("errorFallback"));
-        }
-
-        onFetchComplete({
-          nutrition: payload.nutrition,
-          cacheHit: Boolean(payload.cacheHit),
-        });
-        setCacheHit(Boolean(payload.cacheHit));
-      } catch (err) {
-        const fallbackMessage = t("errorFallback");
-        const message =
-          err instanceof Error ? err.message || fallbackMessage : fallbackMessage;
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [recipeId, loading, locale, onFetchComplete, t]
-  );
+    try {
+      onFetchComplete(
+        await estimateNutrition({
+          id: recipeId,
+          locale,
+          // Asking again for values that are already there means: recalculate.
+          forceRefresh: Boolean(nutrition),
+        })
+      );
+    } catch (error) {
+      console.error("Error estimating nutrition:", error);
+    }
+  };
 
   const renderNutrientRows = () => {
     if (!nutrition) return null;
@@ -236,7 +204,7 @@ export function NutritionSection({
                 variant="outline"
                 size="sm"
                 disabled={loading || disabled || !canFetch}
-                onClick={() => handleFetch(cacheHit === true)}
+                onClick={handleFetch}
                 className="min-w-[160px]"
               >
                 {loading ? (
@@ -278,19 +246,11 @@ export function NutritionSection({
               </div>
             )}
 
-            {cacheHit && (
-              <Alert className="border-muted-foreground/20 bg-muted/40">
-                <Info className="h-4 w-4" />
-                <AlertTitle>{t("cacheHit.title")}</AlertTitle>
-                <AlertDescription>{t("cacheHit.body")}</AlertDescription>
-              </Alert>
-            )}
-
-            {error && (
+            {isError && (
               <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>{t("errorTitle")}</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+                <AlertDescription>{t("errorFallback")}</AlertDescription>
               </Alert>
             )}
 

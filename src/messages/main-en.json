@@ -344,10 +344,6 @@
         "body": "We need at least one ingredient with a name before estimating nutrition."
       },
       "stale": "Ingredients or servings changed since the last estimate. Refresh to keep numbers accurate.",
-      "cacheHit": {
-        "title": "Using cached nutrition",
-        "body": "These numbers came from a recent fetch with identical ingredients. Refresh if something changed."
-      },
       "errorTitle": "Could not fetch nutrition",
       "errorFallback": "Unable to calculate nutrition right now. Please try again later.",
       "emptyState": "No nutrition data yet. Fetch values once you are ready.",

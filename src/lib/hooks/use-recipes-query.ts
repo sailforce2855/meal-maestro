@@ -9,6 +9,7 @@ import { recipeService } from "@/lib/recipe-service";
 import type {
   Recipe,
   RecipeInput,
+  RecipeNutrition,
   RecipeSearchParams,
   RecipesResponse,
 } from "@/types/recipe";
@@ -74,6 +75,59 @@ export function useUpdateRecipeMutation() {
     onSuccess: (result) => {
       queryClient.setQueryData(recipeKeys.detail(result.recipe.id), result.recipe);
       queryClient.invalidateQueries({ queryKey: recipeKeys.all });
+    },
+  });
+}
+
+interface NutritionResult {
+  nutrition: RecipeNutrition;
+  cacheHit: boolean;
+}
+
+/** Estimates and stores the nutrition of a recipe, and shows it everywhere. */
+export function useRecipeNutritionMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      locale,
+      forceRefresh,
+    }: {
+      id: string;
+      locale: string;
+      forceRefresh: boolean;
+    }): Promise<NutritionResult> => {
+      const response = await fetch(`/api/recipes/${id}/nutrition`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale, forceRefresh }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.nutrition) {
+        throw new Error(
+          payload?.error ?? `Nutrition request failed: ${response.status}`,
+        );
+      }
+      return {
+        nutrition: payload.nutrition,
+        cacheHit: Boolean(payload.cacheHit),
+      };
+    },
+    onSuccess: ({ nutrition }, { id }) => {
+      queryClient.setQueryData<Recipe>(
+        recipeKeys.detail(id),
+        (old) => old && { ...old, nutrition },
+      );
+      queryClient.setQueryData<RecipesResponse>(
+        recipeKeys.list(),
+        (old) =>
+          old && {
+            ...old,
+            recipes: old.recipes.map((recipe) =>
+              recipe.id === id ? { ...recipe, nutrition } : recipe,
+            ),
+          },
+      );
     },
   });
 }

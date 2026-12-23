@@ -70,11 +70,10 @@ interface RecipeDetailViewProps {
     key: string,
     values?: Record<string, string | number | Date>
   ) => string;
-  onFetchNutrition?: (options?: { forceRefresh?: boolean }) => void;
+  onFetchNutrition?: () => void;
   canFetchNutrition?: boolean;
   nutritionFetching?: boolean;
   nutritionError?: string | null;
-  nutritionCacheHit?: boolean | null;
   lastEatenRecentlyUpdated?: boolean;
   actionLoading?: string | null;
   onMarkAsEatenToday?: () => void;
@@ -116,7 +115,6 @@ export function RecipeDetailView({
   canFetchNutrition = false,
   nutritionFetching = false,
   nutritionError = null,
-  nutritionCacheHit = null,
   lastEatenRecentlyUpdated = false,
   actionLoading = null,
   onMarkAsEatenToday,
@@ -148,7 +146,7 @@ export function RecipeDetailView({
     showFetchButton && !canFetchNutrition
   );
   const showAnyNutritionAlert = Boolean(
-    nutritionCacheHit || nutritionError || showNeedsIngredientsAlert
+    nutritionError || showNeedsIngredientsAlert
   );
   const hasSections =
     Array.isArray(displayRecipe.sections) && displayRecipe.sections.length > 0;
@@ -876,11 +874,7 @@ export function RecipeDetailView({
                             !canFetchNutrition ||
                             !onFetchNutrition
                           }
-                          onClick={() =>
-                            onFetchNutrition?.({
-                              forceRefresh: nutritionCacheHit === true,
-                            })
-                          }
+                          onClick={onFetchNutrition}
                           className="min-w-[160px]"
                         >
                           {nutritionFetching ? (
@@ -908,18 +902,6 @@ export function RecipeDetailView({
 
                   {showAnyNutritionAlert && (
                     <div className="space-y-4">
-                      {nutritionCacheHit && (
-                        <Alert className="border-muted-foreground/20 bg-muted/40">
-                          <Info className="h-4 w-4" />
-                          <AlertTitle>
-                            {tNutrition("cacheHit.title")}
-                          </AlertTitle>
-                          <AlertDescription>
-                            {tNutrition("cacheHit.body")}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-
                       {nutritionError && (
                         <Alert variant="destructive">
                           <AlertTriangle className="h-4 w-4" />

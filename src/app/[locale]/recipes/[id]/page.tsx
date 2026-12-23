@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "@/app/i18n/routing";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -9,6 +9,7 @@ import {
   useRecipeQuery,
   useUpdateRecipeMutation,
   useDeleteRecipeMutation,
+  useRecipeNutritionMutation,
   recipeKeys,
 } from "@/lib/hooks/use-recipes-query";
 import type { Recipe, RecipesResponse } from "@/types/recipe";
@@ -40,6 +41,7 @@ export default function RecipeDetailPage() {
   const { data: recipe, isLoading, isError } = useRecipeQuery(recipeId);
   const updateMutation = useUpdateRecipeMutation();
   const deleteMutation = useDeleteRecipeMutation();
+  const nutritionMutation = useRecipeNutritionMutation();
 
   const [displayRecipe, setDisplayRecipe] = useState<Recipe | null>(null);
   const { formatDateWithFallback } = useLocalizedDateFormatter();
@@ -50,9 +52,6 @@ export default function RecipeDetailPage() {
   const tIngredientPlurals = useTranslations("ingredientPlurals");
   const tNutrition = useTranslations("recipeForm.nutrition");
   const locale = useLocale();
-  const [nutritionFetching, setNutritionFetching] = useState(false);
-  const [nutritionError, setNutritionError] = useState<string | null>(null);
-  const [nutritionCacheHit, setNutritionCacheHit] = useState<boolean | null>(null);
   const { translateCategory, translateSeason, translateTag } = useRecipeTranslations();
 
   const ingredientFormatter = useMemo(() => {
@@ -112,52 +111,21 @@ export default function RecipeDetailPage() {
     }
   };
 
-  const handleFetchNutrition = useCallback(
-    async ({ forceRefresh = false }: { forceRefresh?: boolean } = {}) => {
-      if (!recipe?.id) return;
+  const handleFetchNutrition = async () => {
+    if (!recipe) return;
 
-      setNutritionFetching(true);
-      setNutritionError(null);
-      setNutritionCacheHit(null);
-
-      try {
-        const response = await fetch(`/api/recipes/${recipe.id}/nutrition`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ locale, forceRefresh }),
-        });
-
-        const payload = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            typeof payload?.error === "string"
-              ? payload.error
-              : tNutrition("errorFallback")
-          );
-        }
-
-        if (!payload?.nutrition) {
-          throw new Error(tNutrition("errorFallback"));
-        }
-
-        setDisplayRecipe((prev) =>
-          prev && prev.id === recipe.id
-            ? { ...prev, nutrition: payload.nutrition }
-            : prev
-        );
-        setNutritionCacheHit(Boolean(payload.cacheHit));
-      } catch (error) {
-        const fallback = tNutrition("errorFallback");
-        const message =
-          error instanceof Error ? error.message || fallback : fallback;
-        setNutritionError(message);
-      } finally {
-        setNutritionFetching(false);
-      }
-    },
-    [recipe?.id, locale, tNutrition]
-  );
+    try {
+      const { nutrition } = await nutritionMutation.mutateAsync({
+        id: recipe.id,
+        locale,
+        // Asking again for values that are already there means: recalculate.
+        forceRefresh: Boolean(recipe.nutrition),
+      });
+      setDisplayRecipe((prev) => prev && { ...prev, nutrition });
+    } catch (error) {
+      console.error("Error estimating nutrition:", error);
+    }
+  };
 
   const handleAddRecipe = () => {
     router.push("/recipes/add");
@@ -258,9 +226,10 @@ export default function RecipeDetailPage() {
       tNutrition={tNutrition}
       onFetchNutrition={handleFetchNutrition}
       canFetchNutrition={canFetchNutrition}
-      nutritionFetching={nutritionFetching}
-      nutritionError={nutritionError}
-      nutritionCacheHit={nutritionCacheHit}
+      nutritionFetching={nutritionMutation.isPending}
+      nutritionError={
+        nutritionMutation.isError ? tNutrition("errorFallback") : null
+      }
       lastEatenRecentlyUpdated={lastEatenRecentlyUpdated}
       actionLoading={actionLoading}
       onMarkAsEatenToday={() => handleMarkEaten()}
