@@ -335,7 +335,6 @@
     },
     "nutrition": {
       "title": "Voedingswaarden",
-      "badge": "Beta",
       "description": "Vraag een AI-schatting van de voedingswaarden voor dit recept op. De cijfers zijn alleen ter informatie.",
       "fetch": "Voedingswaarden ophalen",
       "refetch": "Opnieuw berekenen",

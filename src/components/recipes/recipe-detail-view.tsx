@@ -46,7 +46,7 @@ import type {
 } from "@/types/recipe";
 import { getIngredientDisplay } from "@/lib/ingredient-display";
 import { isNutritionOutdated } from "@/lib/nutrition-cache-key";
-import { processInstructions } from "@/lib/utils";
+import { cn, processInstructions } from "@/lib/utils";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
 import { UrlDetector } from "@/lib/url-detector";
 import { useTranslations } from "next-intl";
@@ -833,7 +833,14 @@ export function RecipeDetailView({
       </Card>
 
       {(notesText || tNutrition) && (
-        <div className="mt-8 grid gap-6 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <div
+          className={cn(
+            "mt-8 grid gap-6 items-start",
+            notesText &&
+              tNutrition &&
+              "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]"
+          )}
+        >
           {notesText && (
             <Card className="self-start print:hidden">
               <CardContent className="px-4 py-6 md:px-8 md:py-8 lg:px-10">
@@ -853,8 +860,8 @@ export function RecipeDetailView({
           {tNutrition && (
             <Card className="print:hidden overflow-hidden">
               <CardContent className="px-4 py-6 md:px-8 md:py-8 lg:px-10 space-y-6">
-                <div className="w-full space-y-6">
-                  <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div className="@container w-full space-y-6">
+                  <div className="flex flex-col gap-4 @lg:flex-row @lg:items-start @lg:justify-between">
                     <div className="max-w-2xl space-y-2">
                       <h2 className="text-xl font-semibold">
                         {tNutrition("title")}
@@ -863,10 +870,7 @@ export function RecipeDetailView({
                         {tNutrition("description")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3 self-start md:self-auto">
-                      <Badge className="bg-primary/10 text-primary">
-                        {tNutrition("badge")}
-                      </Badge>
+                    <div className="shrink-0">
                       {showFetchButton && (
                         <Button
                           type="button"
@@ -938,10 +942,10 @@ export function RecipeDetailView({
                   )}
 
                   {nutrition ? (
-                    <div className="flex flex-col gap-6">
-                      <div className="flex-1 min-w-0 flex justify-center">
-                        <div className="overflow-hidden rounded-lg border border-border/60 bg-card/70 shadow-sm md:w-fit lg:max-w-2xl w-full">
-                          <table className="w-full min-w-[320px] text-xs sm:text-sm">
+                    <div className="grid items-start gap-6 @3xl:grid-cols-2">
+                      <div className="min-w-0">
+                        <div className="overflow-hidden rounded-lg border border-border/60 bg-card/70 shadow-sm">
+                          <table className="w-full text-xs sm:text-sm">
                             <thead className="bg-muted/40 text-xs font-medium sm:text-sm">
                               <tr>
                                 <th className="px-4 py-3 text-left text-foreground">
@@ -1051,14 +1055,9 @@ export function RecipeDetailView({
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-start gap-3 rounded-md border border-dashed border-border/50 bg-muted/20 p-6 text-sm text-muted-foreground">
-                      <p>{tNutrition("emptyState")}</p>
-                      {onEdit && (
-                        <Button variant="outline" size="sm" onClick={onEdit}>
-                          {t("editDetail")}
-                        </Button>
-                      )}
-                    </div>
+                    <p className="rounded-md border border-dashed border-border/50 bg-muted/20 p-6 text-sm text-muted-foreground">
+                      {tNutrition("emptyState")}
+                    </p>
                   )}
 
                   <p className="text-xs leading-relaxed text-muted-foreground lg:col-span-2">

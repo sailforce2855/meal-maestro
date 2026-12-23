@@ -334,7 +334,6 @@
     },
     "nutrition": {
       "title": "Nutrition",
-      "badge": "Beta",
       "description": "Fetch an AI-estimated nutrition summary for this recipe. Values are informational only.",
       "fetch": "Fetch nutrition",
       "refetch": "Recalculate",
