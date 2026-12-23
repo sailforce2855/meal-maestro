@@ -12,6 +12,7 @@ import Image from "next/image";
 import {
   ArrowLeft,
   Calendar,
+  ChefHat,
   Clock,
   Link2,
   Printer,
@@ -22,7 +23,6 @@ import {
   Wine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChefHatIcon } from "@/components/ui/chef-hat-icon";
 import type { IngredientDisplay } from "@/lib/ingredient-display";
 import {
   chooseAutoSize,
@@ -230,7 +230,7 @@ function PrintHeader({
       <div>
         <h1 className={styles.title}>{recipe.title}</h1>
         <div className={styles.info}>
-          <InfoRow icon={<ChefHatIcon width={16} height={16} />} wide={!season}>
+          <InfoRow icon={<ChefHat />} wide={!season}>
             {category}
           </InfoRow>
           {season && <InfoRow icon={<Calendar />}>{season}</InfoRow>}

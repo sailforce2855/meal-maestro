@@ -67,6 +67,8 @@
   height: 4.2mm;
   margin-top: 0.25mm;
   color: #48823f;
+  /* Heavier than on screen: thin lines fade next to the text on paper. */
+  stroke-width: 2.5;
 }
 
 .wide {
