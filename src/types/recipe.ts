@@ -6,6 +6,7 @@ export enum RecipeCategory {
   BRUNCH = "brunch",
   LUNCH = "lunch",
   APPETIZER = "appetizer",
+  SOUP = "soup",
   MAIN_COURSE = "main-course",
   SIDE_DISH = "side-dish",
   DESSERT = "dessert",

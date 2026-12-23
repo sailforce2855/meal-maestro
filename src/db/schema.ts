@@ -32,6 +32,7 @@ export const recipeCategoryEnum = pgEnum("recipe_category", [
   "brunch",
   "lunch",
   "appetizer",
+  "soup",
   "main-course",
   "side-dish",
   "dessert",

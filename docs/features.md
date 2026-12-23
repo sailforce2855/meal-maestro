@@ -35,7 +35,7 @@ This document provides an exhaustive list of all implemented features in the Mea
 - Bulk delete recipes with multi-select
 - Bulk mark recipes as "eaten" functionality on a specific date
 - Advanced recipe search (full-text across title, description, ingredients)
-- Category filtering (breakfast, lunch, dinner, appetizer, main-course, side-dish, dessert, pastry, snack)
+- Category filtering (breakfast, lunch, dinner, appetizer, soup, main-course, side-dish, dessert, pastry, snack)
 - Season filtering (spring, summer, fall, winter, year-round)
 - Cuisine type filtering (Dutch, Italian, Asian, Chinese, Thai, etc. - 22 types)
 - Diet type filtering (vegetarian, vegan, gluten-free, etc. - 8 types)
