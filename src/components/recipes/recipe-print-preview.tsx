@@ -252,7 +252,13 @@ function PrintHeader({
           )}
           {tags.length > 0 && (
             <InfoRow icon={<Tag />} wide>
-              {tags.join(", ")}
+              <span className={styles.labels}>
+                {tags.map((tag, index) => (
+                  <span key={index} className={styles.label}>
+                    {tag}
+                  </span>
+                ))}
+              </span>
             </InfoRow>
           )}
           {recipe.utensils && recipe.utensils.length > 0 && (
@@ -272,7 +278,9 @@ function PrintHeader({
             </InfoRow>
           )}
           <InfoRow icon={<Users />} wide>
-            <strong>{t("printPreview.servings", { count: recipe.servings })}</strong>
+            <strong className={styles.label}>
+              {t("printPreview.servings", { count: recipe.servings })}
+            </strong>
           </InfoRow>
         </div>
       </div>

@@ -71,6 +71,29 @@
   stroke-width: 2.5;
 }
 
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2mm;
+}
+
+.label {
+  display: inline-block;
+  padding: 0.5mm 2mm;
+  /* Level with the icon and text of the other rows. */
+  margin: -0.5mm 0;
+  border-radius: 1.2mm;
+  background: #e8ebee;
+}
+
+.labels .label {
+  margin: 0;
+}
+
+.labels {
+  margin: -0.5mm 0;
+}
+
 .wide {
   grid-column: 1 / -1;
 }
