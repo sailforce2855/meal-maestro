@@ -61,9 +61,9 @@ export async function GET(request: NextRequest) {
     const characteristics = characteristicsParam
       ? characteristicsParam.split(",").map((t) => t.trim())
       : undefined;
-    const limit = searchParams.get("limit")
-      ? parseInt(searchParams.get("limit")!)
-      : 50;
+    // No limit unless asked for: the recipe list filters and pages client-side,
+    // so a default would silently hide recipes.
+    const limit = Number.parseInt(searchParams.get("limit") ?? "", 10);
 
     // Build WHERE conditions
     const accessCondition = await recipeAccessCondition(user.id);
@@ -129,12 +129,12 @@ export async function GET(request: NextRequest) {
       conditions.push(or(...searchConditions)!);
     }
 
-    const result = await db
+    const recipesQuery = db
       .select()
       .from(recipes)
       .where(and(...conditions))
-      .orderBy(desc(recipes.createdAt))
-      .limit(limit);
+      .orderBy(desc(recipes.createdAt));
+    const result = await (limit > 0 ? recipesQuery.limit(limit) : recipesQuery);
 
     const response: RecipesResponse = {
       recipes: result.map(toRecipeResponse),
