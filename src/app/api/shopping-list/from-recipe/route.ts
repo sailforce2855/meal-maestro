@@ -4,7 +4,7 @@ import { z } from "zod";
 import { addFromRecipe, ShoppingListError } from "@/lib/shopping-list-service";
 
 const AddFromRecipeSchema = z.object({
-  recipe_id: z.string().uuid("recipe_id must be a valid UUID"),
+  recipe_id: z.string().uuid("recipe_id must be a valid UUID").nullable(),
   ingredients: z
     .array(
       z.object({

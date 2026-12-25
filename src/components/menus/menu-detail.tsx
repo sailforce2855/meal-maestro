@@ -37,6 +37,7 @@ import type { Recipe, RecipeCategory } from "@/types/recipe";
 import { AddDishDialog } from "./add-dish-dialog";
 import { DishImage } from "./dish-image";
 import { MenuFormDialog } from "./menu-form-dialog";
+import { MenuShopping } from "./menu-shopping";
 import { ServingsStepper } from "./servings-stepper";
 
 interface MenuDetailProps {
@@ -130,82 +131,92 @@ export function MenuDetail({ menu, recipes }: MenuDetailProps) {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <HandPlatter className="h-5 w-5" />
-            {t("dishes")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {dishes.length === 0 && (
-            <p className="text-muted-foreground">{t("noDishes")}</p>
-          )}
-          <ol className="divide-y">
-            {dishes.map((dish, index) => (
-              <li
-                key={dish.id}
-                className="flex flex-wrap items-center gap-x-2 py-3 first:pt-0 sm:flex-nowrap"
-              >
-                <Link
-                  href={`/recipes/${dish.id}`}
-                  className="group flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-auto"
+      <div className="grid items-start gap-6 lg:grid-cols-[5fr_4fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <HandPlatter className="h-5 w-5" />
+              {t("dishes")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {dishes.length === 0 && (
+              <p className="text-muted-foreground">{t("noDishes")}</p>
+            )}
+            <ol className="divide-y">
+              {dishes.map((dish, index) => (
+                <li
+                  key={dish.id}
+                  className="flex flex-wrap items-center gap-x-2 py-3 first:pt-0 sm:flex-nowrap"
                 >
-                  <DishImage
-                    src={dish.image_url}
-                    className="h-16 w-24 sm:h-20 sm:w-28"
-                  />
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block text-sm font-medium text-primary">
-                      {translateCategory(dish.category as RecipeCategory)}
-                    </span>
-                    <span className="block font-semibold group-hover:underline">
-                      {dish.title}
-                    </span>
-                    {!!dish.total_time && (
-                      <span className="block text-sm text-muted-foreground">
-                        {t("minutes", { count: dish.total_time })}
+                  <Link
+                    href={`/recipes/${dish.id}`}
+                    className="group flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-auto"
+                  >
+                    <DishImage
+                      src={dish.image_url}
+                      className="h-16 w-24 sm:h-20 sm:w-28"
+                    />
+                    <span className="min-w-0 space-y-0.5">
+                      <span className="block text-sm font-medium text-primary">
+                        {translateCategory(dish.category as RecipeCategory)}
                       </span>
-                    )}
-                  </span>
-                </Link>
-                <div className="ml-auto flex">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === 0}
-                    aria-label={t("moveUp", { title: dish.title })}
-                    onClick={() => saveDishes(moveItem(dishes, index, index - 1))}
-                  >
-                    <ArrowUp className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === dishes.length - 1}
-                    aria-label={t("moveDown", { title: dish.title })}
-                    onClick={() => saveDishes(moveItem(dishes, index, index + 1))}
-                  >
-                    <ArrowDown className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("remove", { title: dish.title })}
-                    onClick={() => saveDishes(dishes.filter((d) => d !== dish))}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <AddDishDialog
-            recipes={recipes.filter((recipe) => !dishes.includes(recipe))}
-            onAdd={(recipe) => saveDishes([...dishes, recipe])}
+                      <span className="block font-semibold group-hover:underline">
+                        {dish.title}
+                      </span>
+                      {!!dish.total_time && (
+                        <span className="block text-sm text-muted-foreground">
+                          {t("minutes", { count: dish.total_time })}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                  <div className="ml-auto flex">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      disabled={index === 0}
+                      aria-label={t("moveUp", { title: dish.title })}
+                      onClick={() => saveDishes(moveItem(dishes, index, index - 1))}
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      disabled={index === dishes.length - 1}
+                      aria-label={t("moveDown", { title: dish.title })}
+                      onClick={() => saveDishes(moveItem(dishes, index, index + 1))}
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("remove", { title: dish.title })}
+                      onClick={() => saveDishes(dishes.filter((d) => d !== dish))}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <AddDishDialog
+              recipes={recipes.filter((recipe) => !dishes.includes(recipe))}
+              onAdd={(recipe) => saveDishes([...dishes, recipe])}
+            />
+          </CardContent>
+        </Card>
+        {dishes.length > 0 && (
+          // A different set of dishes starts with a fresh selection
+          <MenuShopping
+            key={dishes.map((dish) => dish.id).sort().join()}
+            dishes={dishes}
+            servings={menu.servings}
           />
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
       <MenuFormDialog
         open={editing}

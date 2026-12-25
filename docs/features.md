@@ -35,6 +35,7 @@ This document provides an exhaustive list of all implemented features in the Mea
 - Bulk delete recipes with multi-select
 - Bulk mark recipes as "eaten" functionality on a specific date
 - Menus: combine selected recipes into a saved menu with name, date, servings and dish order
+- Menu shopping: combined ingredients of all dishes, scaled to the menu servings, added to the shopping list
 - Advanced recipe search (full-text across title, description, ingredients)
 - Category filtering (breakfast, lunch, dinner, appetizer, soup, main-course, side-dish, dessert, pastry, snack)
 - Season filtering (spring, summer, fall, winter, year-round)

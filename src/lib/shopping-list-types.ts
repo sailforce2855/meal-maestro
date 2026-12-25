@@ -20,7 +20,8 @@ export interface AddFromRecipeIngredient {
 }
 
 export interface AddFromRecipeRequest {
-  recipe_id: string;
+  /** Null when the ingredients come from several recipes. */
+  recipe_id: string | null;
   ingredients: AddFromRecipeIngredient[];
 }
 

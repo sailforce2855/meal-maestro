@@ -1080,6 +1080,9 @@
     "deleteFailed": "Kon het menu niet verwijderen",
     "loadFailed": "Kon je menu's niet laden",
     "notFound": "Dit menu bestaat niet (meer).",
-    "tryAgain": "Opnieuw proberen"
+    "tryAgain": "Opnieuw proberen",
+    "shopping": "Boodschappen",
+    "shoppingFor": "Voor {count, plural, one {# persoon} other {# personen}}",
+    "usedIn": "Voor {dishes}"
   }
 }

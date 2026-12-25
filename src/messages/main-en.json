@@ -1078,6 +1078,9 @@
     "deleteFailed": "Could not delete the menu",
     "loadFailed": "Could not load your menus",
     "notFound": "This menu does not exist (anymore).",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "shopping": "Shopping",
+    "shoppingFor": "For {count, plural, one {# person} other {# people}}",
+    "usedIn": "For {dishes}"
   }
 }

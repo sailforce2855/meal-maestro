@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useAddFromRecipeMutation } from "@/lib/hooks/use-shopping-list-query";
 import type { RecipeIngredient } from "@/types/recipe";
 
-export function useAddToShoppingList(recipeId: string, ingredients: RecipeIngredient[]) {
+export function useAddToShoppingList(recipeId: string | null, ingredients: RecipeIngredient[]) {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const addFromRecipe = useAddFromRecipeMutation();
@@ -71,7 +71,7 @@ export function useAddToShoppingList(recipeId: string, ingredients: RecipeIngred
   return {
     selectionMode,
     selected,
-    selectedCount: selected.size,
+    selectedCount: ingredients.filter((i) => selected.has(i.id)).length,
     isLoading: addFromRecipe.isPending,
     enterSelectionMode,
     exitSelectionMode,

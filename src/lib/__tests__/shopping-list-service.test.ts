@@ -779,6 +779,23 @@ describe("addFromRecipe", () => {
     expect(result.items).toHaveLength(2);
   });
 
+  it("adds new items of several recipes at once, in order and without a recipe", async () => {
+    setupAddFromRecipe({ existingItems: [makeItem({ name: "Milk", sortOrder: 4 })] });
+
+    const result = await addFromRecipe("user-a", null, [
+      { name: "Sugar", amount: 100, unit: "g" },
+      { name: "Salt", amount: null, unit: null },
+    ]);
+
+    expect(result.added).toBe(2);
+    expect(db.insert).toHaveBeenCalledOnce();
+    const rows = (db.insert as Mock).mock.results[0].value.values.mock.calls[0][0];
+    expect(rows).toMatchObject([
+      { name: "Sugar", amount: "100", recipeId: null, sortOrder: 5 },
+      { name: "Salt", amount: null, recipeId: null, sortOrder: 6 },
+    ]);
+  });
+
   it("returns the updated item list after mutations", async () => {
     const returnedItem = makeItem({ name: "Flour", amount: "300.000", unit: "g" });
     setupAddFromRecipe({

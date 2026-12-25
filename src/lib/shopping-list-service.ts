@@ -263,7 +263,7 @@ export async function clearAll(userId: string): Promise<void> {
 
 export async function addFromRecipe(
   userId: string,
-  recipeId: string,
+  recipeId: string | null,
   ingredients: AddFromRecipeIngredient[],
 ): Promise<AddFromRecipeResponse> {
   const condition = await householdCondition(userId);
@@ -285,7 +285,7 @@ export async function addFromRecipe(
   let nextSort =
     allRows.length > 0 ? Math.max(...allRows.map((r) => r.sortOrder)) + 1 : 0;
 
-  let added = 0;
+  const newRows: (typeof shoppingListItems.$inferInsert)[] = [];
   let merged = 0;
 
   for (const ingredient of ingredients) {
@@ -343,7 +343,7 @@ export async function addFromRecipe(
     }
 
     // No match or incompatible — insert as new item
-    await db.insert(shoppingListItems).values({
+    newRows.push({
       userId,
       name: ingredient.name,
       amount: ingredient.amount != null ? String(ingredient.amount) : null,
@@ -353,8 +353,11 @@ export async function addFromRecipe(
       checked: false,
       sortOrder: nextSort++,
     });
+  }
 
-    added++;
+  // One statement, so a long list is fast and never half added
+  if (newRows.length > 0) {
+    await db.insert(shoppingListItems).values(newRows);
   }
 
   // Return the updated full list of unchecked items
@@ -366,7 +369,7 @@ export async function addFromRecipe(
     .orderBy(asc(shoppingListItems.sortOrder));
 
   return {
-    added,
+    added: newRows.length,
     merged,
     items: updatedRows.map(toSnakeCase),
   };

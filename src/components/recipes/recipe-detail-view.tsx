@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageWrapper } from "@/components/ui/page-wrapper";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +12,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ServingSizeSelector } from "@/components/serving-size-selector";
 import { MarkAsEatenSplitButton } from "@/components/recipes/mark-as-eaten-split-button";
 import { useAddToShoppingList } from "@/components/recipes/add-to-shopping-list";
+import { IngredientRow } from "@/components/recipes/ingredient-row";
+import { ShoppingListActions } from "@/components/recipes/shopping-list-actions";
 import {
   ArrowLeft,
   Calendar,
@@ -22,7 +23,6 @@ import {
   Edit,
   Loader2,
   Printer,
-  ShoppingCart,
   Tag,
   Trash2,
   RefreshCcw,
@@ -34,7 +34,6 @@ import {
   Wine,
   Slice,
   Utensils,
-  X,
 } from "lucide-react";
 import { ChefHatIcon } from "@/components/ui/chef-hat-icon";
 import type {
@@ -49,7 +48,6 @@ import { isNutritionOutdated } from "@/lib/nutrition-cache-key";
 import { cn, processInstructions } from "@/lib/utils";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
 import { UrlDetector } from "@/lib/url-detector";
-import { useTranslations } from "next-intl";
 
 interface RecipeDetailViewProps {
   recipe: Recipe;
@@ -130,7 +128,6 @@ export function RecipeDetailView({
   onNavigateBack,
   additionalActionButtons,
 }: RecipeDetailViewProps) {
-  const tShopping = useTranslations("shoppingList");
   const processedInstructions = useMemo(
     () => processInstructions(recipe.description),
     [recipe.description]
@@ -161,16 +158,8 @@ export function RecipeDetailView({
     return displayRecipe.ingredients;
   }, [hasSections, displayRecipe.sections, displayRecipe.ingredients]);
 
-  const {
-    selectionMode,
-    selected,
-    selectedCount,
-    isLoading: addToListLoading,
-    enterSelectionMode,
-    exitSelectionMode,
-    toggleIngredient,
-    handleAdd,
-  } = useAddToShoppingList(recipe.id, allIngredients);
+  const shopping = useAddToShoppingList(recipe.id, allIngredients);
+  const { selectionMode, selected, toggleIngredient } = shopping;
 
   const renderIngredientList = (ingredients: RecipeIngredient[], showCheckboxes = false) => {
     if (!ingredients || ingredients.length === 0) {
@@ -185,53 +174,21 @@ export function RecipeDetailView({
         ingredientFormatter,
         tUnits
       );
-      const amountText = display.amount;
-      const ingredientNameWithNotes = display.notes
-        ? `${display.name} (${display.notes})`
-        : display.name;
-
-      if (showCheckboxes) {
-        return (
-          <div
-            key={`${ingredient.id}-${index}`}
-            className="grid grid-cols-12 gap-3 items-start py-1"
-          >
-            <div className="col-span-1 flex justify-end pt-0.5">
-              <Checkbox
-                id={`ingredient-${ingredient.id}`}
-                checked={selected.has(ingredient.id)}
-                onCheckedChange={() => toggleIngredient(ingredient.id)}
-              />
-            </div>
-            <div className="col-span-3 text-right">
-              <span className="font-semibold text-sm">{amountText}</span>
-            </div>
-            <div className="col-span-8">
-              <label
-                htmlFor={`ingredient-${ingredient.id}`}
-                className="text-sm leading-relaxed cursor-pointer"
-              >
-                {ingredientNameWithNotes}
-              </label>
-            </div>
-          </div>
-        );
-      }
 
       return (
-        <div
+        <IngredientRow
           key={`${ingredient.id}-${index}`}
-          className="grid grid-cols-12 gap-3 items-start py-1"
-        >
-          <div className="col-span-4 text-right">
-            <span className="font-semibold text-sm">{amountText}</span>
-          </div>
-          <div className="col-span-8">
-            <span className="text-sm leading-relaxed">
-              {ingredientNameWithNotes}
-            </span>
-          </div>
-        </div>
+          id={ingredient.id}
+          display={display}
+          selection={
+            showCheckboxes
+              ? {
+                  checked: selected.has(ingredient.id),
+                  onToggle: () => toggleIngredient(ingredient.id),
+                }
+              : undefined
+          }
+        />
       );
     });
   };
@@ -743,36 +700,7 @@ export function RecipeDetailView({
                 </div>
               )}
 
-              <div className="print:hidden flex justify-center mt-4">
-                {selectionMode ? (
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={exitSelectionMode}
-                      disabled={addToListLoading}
-                    >
-                      <X className="h-4 w-4 mr-1" />
-                      {tShopping("cancel")}
-                    </Button>
-                    <Button
-                      onClick={handleAdd}
-                      disabled={addToListLoading || selectedCount === 0}
-                    >
-                      {addToListLoading ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <ShoppingCart className="mr-2 h-4 w-4" />
-                      )}
-                      {tShopping("addItems", { count: selectedCount })}
-                    </Button>
-                  </div>
-                ) : (
-                  <Button onClick={enterSelectionMode}>
-                    <ShoppingCart className="h-4 w-4 mr-2" />
-                    {tShopping("addToList")}
-                  </Button>
-                )}
-              </div>
+              <ShoppingListActions {...shopping} />
             </div>
 
             <div className="lg:col-span-5">
