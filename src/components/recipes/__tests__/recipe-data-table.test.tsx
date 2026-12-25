@@ -25,6 +25,11 @@ vi.mock("@/lib/hooks/use-recipes-query", () => ({
   useMarkRecipesAsEatenMutation: () => ({ mutateAsync: vi.fn() }),
 }));
 
+const { createMenu } = vi.hoisted(() => ({ createMenu: vi.fn() }));
+vi.mock("@/lib/hooks/use-menus-query", () => ({
+  useCreateMenuMutation: () => ({ mutateAsync: createMenu, isPending: false }),
+}));
+
 const columns: ColumnDef<RecipeTableFeatures, Recipe, unknown>[] = [
   {
     accessorKey: "title",
@@ -228,5 +233,28 @@ describe("RecipeDataTable filter state", () => {
     expect(
       screen.getByRole("row", { name: /Spaghetti Carbonara/ }),
     ).toHaveAttribute("data-state", "selected");
+  });
+
+  it("creates a menu from every selected recipe, also those hidden by a filter", async () => {
+    createMenu.mockResolvedValue({ id: "menu-1" });
+    const user = userEvent.setup();
+    renderTable();
+    fireEvent.click(screen.getByTitle("tileView"));
+    screen
+      .getAllByRole("checkbox", { name: "selectRow" })
+      .forEach((checkbox) => fireEvent.click(checkbox));
+
+    await user.type(screen.getByRole("textbox"), "carbonara");
+    await user.click(await screen.findByRole("button", { name: /composeCount/ }));
+    await user.type(screen.getByLabelText("name"), "Feest");
+    await user.click(screen.getByRole("button", { name: "saveMenu" }));
+
+    expect(createMenu).toHaveBeenCalledWith({
+      name: "Feest",
+      event_date: null,
+      servings: 4,
+      recipe_ids: expect.arrayContaining(recipes.map((recipe) => recipe.id)),
+    });
+    expect(screen.queryByRole("button", { name: /compose/ })).toBeNull();
   });
 });

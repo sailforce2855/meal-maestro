@@ -29,6 +29,13 @@
       "when": 1798055613898,
       "tag": "0003_add_soup_category",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798214933180,
+      "tag": "0004_add_menus",
+      "breakpoints": true
     }
   ]
 }

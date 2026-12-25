@@ -2,7 +2,7 @@
 
 import { Link, usePathname, useRouter } from "@/app/i18n/routing";
 import { useState, useEffect } from "react";
-import { BookOpen, Menu, LogOut, User, Shield, Globe, Info, Settings, ShoppingCart } from "lucide-react";
+import { BookOpen, Menu, LogOut, User, Shield, Globe, Info, Settings, ShoppingCart, HandPlatter } from "lucide-react";
 import { ChefHatIcon } from "@/components/ui/chef-hat-icon";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
@@ -63,6 +63,11 @@ export function MainNav() {
       name: t('recipes'),
       href: "/recipes",
       icon: BookOpen,
+    },
+    {
+      name: t('menus'),
+      href: "/menus",
+      icon: HandPlatter,
     },
     {
       name: tShopping("navLabel"),
@@ -157,7 +162,7 @@ export function MainNav() {
           {/* Logo and Brand */}
           <Link href="/" className="flex items-center space-x-2">
             <ChefHatIcon className="h-8 w-8 text-primary" width={32} height={32} />
-            <span className="text-xl font-bold">Meal Maestro</span>
+            <span className="whitespace-nowrap text-xl font-bold">Meal Maestro</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -179,11 +184,11 @@ export function MainNav() {
                           href={item.href}
                           className={cn(
                             navigationMenuTriggerStyle(),
-                            "flex items-center space-x-2",
+                            "flex items-center space-x-2 px-2 lg:px-4",
                             isActive && "bg-accent text-accent-foreground"
                           )}
                         >
-                          <Icon className="h-4 w-4" />
+                          <Icon className="hidden h-4 w-4 lg:block" />
                           <span>{item.name}</span>
                           {badgeCount !== null && (
                             <span className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium leading-none text-primary-foreground">

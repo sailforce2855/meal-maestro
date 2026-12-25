@@ -521,6 +521,28 @@ export const shoppingListItems = pgTable(
   ],
 );
 
+// Recipe ids are stored in serving order. One row per menu keeps every change atomic,
+// because the Neon HTTP driver has no transactions. Ids of deleted recipes are ignored.
+export const menus = pgTable(
+  "menus",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    eventDate: date("event_date"),
+    servings: integer("servings").notNull(),
+    recipeIds: uuid("recipe_ids").array().notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [index("idx_menus_user_id").on(table.userId)],
+);
+
 // ---------------------------------------------------------------------------
 // Relations
 // ---------------------------------------------------------------------------
@@ -535,6 +557,14 @@ export const userProfilesRelations = relations(userProfiles, ({ many }) => ({
   sentInvitations: many(userPartnerships, { relationName: "inviter" }),
   receivedInvitations: many(userPartnerships, { relationName: "invitee" }),
   shoppingListItems: many(shoppingListItems),
+  menus: many(menus),
+}));
+
+export const menusRelations = relations(menus, ({ one }) => ({
+  user: one(userProfiles, {
+    fields: [menus.userId],
+    references: [userProfiles.id],
+  }),
 }));
 
 export const recipesRelations = relations(recipes, ({ one }) => ({

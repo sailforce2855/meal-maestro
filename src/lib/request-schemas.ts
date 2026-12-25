@@ -224,3 +224,19 @@ export function parseBody<T>(
   }
   return { success: true, data: result.data };
 }
+
+// Menus
+export const MenuBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120),
+  event_date: z.iso.date().nullable(),
+  servings: z.number().int().min(1).max(100),
+  recipe_ids: z
+    .array(z.uuid())
+    .max(50)
+    .transform((ids) => [...new Set(ids)]),
+});
+
+export const MenuPatchBodySchema = MenuBodySchema.partial().refine(
+  (body) => Object.keys(body).length > 0,
+  "Nothing to update",
+);

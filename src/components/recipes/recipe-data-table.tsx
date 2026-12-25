@@ -21,6 +21,7 @@ import {
   ChevronLast,
   Trash2,
   Loader2,
+  HandPlatter,
 } from "lucide-react";
 import {
   useDeleteRecipesMutation,
@@ -53,6 +54,10 @@ import { Calendar } from "lucide-react";
 import { RecipeGridView } from "./recipe-grid-view";
 import { RecipeTableView } from "./recipe-table-view";
 import { RecipeTableToolbar } from "./recipe-table-toolbar";
+import { MenuFormDialog } from "@/components/menus/menu-form-dialog";
+import { useCreateMenuMutation } from "@/lib/hooks/use-menus-query";
+import type { MenuDetails } from "@/types/menu";
+import { sortByCourse } from "@/lib/menu-utils";
 
 interface DataTableProps {
   columns: ColumnDef<RecipeTableFeatures, Recipe, unknown>[];
@@ -83,6 +88,9 @@ export function RecipeDataTable({
   const markAsEatenMutation = useMarkRecipesAsEatenMutation();
   const t = useTranslations("toast");
   const tTable = useTranslations("recipeTable");
+  const tMenus = useTranslations("menus");
+  const createMenuMutation = useCreateMenuMutation();
+  const [menuDialogOpen, setMenuDialogOpen] = React.useState(false);
   const { translateTag, translateCategory, translateSeason } =
     useRecipeTranslations();
 
@@ -139,6 +147,8 @@ export function RecipeDataTable({
     features: recipeTableFeatures,
     data,
     columns,
+    // Selections must follow the recipe, not its position in the list
+    getRowId: (recipe) => recipe.id,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     initialState: {
@@ -307,6 +317,10 @@ export function RecipeDataTable({
   });
 
   const selectedRowCount = table.getFilteredSelectedRowModel().rows.length;
+  // A menu is often built by searching several times, so it also counts hidden selections
+  const menuRecipes = sortByCourse(
+    data.filter((recipe) => recipe.id in rowSelection)
+  );
   const hasFilters = searchInput.trim().length > 0 || columnFilters.length > 0;
 
   const clearFilters = () => {
@@ -385,6 +399,22 @@ export function RecipeDataTable({
     setDateDialogOpen(true);
   };
 
+  const handleCreateMenu = async (details: MenuDetails) => {
+    try {
+      const menu = await createMenuMutation.mutateAsync({
+        ...details,
+        recipe_ids: menuRecipes.map((recipe) => recipe.id),
+      });
+      setMenuDialogOpen(false);
+      setRowSelection({});
+      toast.success(tMenus("created"));
+      router.push(`/menus/${menu.id}`);
+    } catch (error) {
+      console.error("Error creating menu:", error);
+      toast.error(tMenus("saveFailed"));
+    }
+  };
+
   const handleDateSelection = (date: Date) => {
     handleMarkAsEaten(date);
   };
@@ -411,7 +441,7 @@ export function RecipeDataTable({
         onSortingChange={setSorting}
       />
 
-      {selectedRowCount > 0 && (
+      {menuRecipes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-md border border-accent/50 bg-accent/40 p-3 md:flex-row md:items-center md:gap-3">
           <Badge
             variant="secondary"
@@ -422,26 +452,23 @@ export function RecipeDataTable({
               total: table.getFilteredRowModel().rows.length,
             })}
           </Badge>
-          <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:gap-3">
+          <div className="flex w-full flex-col gap-2 md:flex-1 md:flex-row md:flex-wrap md:gap-3">
             <Button
-              variant="destructive"
               size="sm"
-              onClick={handleDeleteSelected}
+              onClick={() => setMenuDialogOpen(true)}
               disabled={bulkOperationLoading}
               className="w-full md:w-auto"
             >
-              {bulkOperationLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Trash2 className="mr-2 h-4 w-4" />
-              )}
-              {tTable("deleteSelected")}
+              <HandPlatter className="mr-2 h-4 w-4" />
+              {menuRecipes.length > selectedRowCount
+                ? tMenus("composeCount", { count: menuRecipes.length })
+                : tMenus("compose")}
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={handleMarkAsEatenOnDate}
-              disabled={bulkOperationLoading}
+              disabled={bulkOperationLoading || selectedRowCount === 0}
               className="w-full md:w-auto"
             >
               {bulkOperationLoading ? (
@@ -450,6 +477,20 @@ export function RecipeDataTable({
                 <Calendar className="mr-2 h-4 w-4" />
               )}
               {tTable("markAsEatenOnDateBulk")}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleDeleteSelected}
+              disabled={bulkOperationLoading || selectedRowCount === 0}
+              className="w-full md:ml-auto md:w-auto"
+            >
+              {bulkOperationLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="mr-2 h-4 w-4" />
+              )}
+              {tTable("deleteSelected")}
             </Button>
           </div>
         </div>
@@ -476,7 +517,7 @@ export function RecipeDataTable({
         />
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex-1 text-sm text-muted-foreground">
           {selectedRowCount > 0 && (
             <span>
@@ -487,7 +528,7 @@ export function RecipeDataTable({
             </span>
           )}
         </div>
-        <div className="flex items-center space-x-6 lg:space-x-8">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
           <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">{tTable("rowsPerPage")}</p>
             <select
@@ -548,6 +589,17 @@ export function RecipeDataTable({
           </div>
         </div>
       </div>
+
+      <MenuFormDialog
+        open={menuDialogOpen}
+        onOpenChange={setMenuDialogOpen}
+        title={tMenus("compose")}
+        description={tMenus("composeDescription")}
+        submitLabel={tMenus("saveMenu")}
+        dishes={menuRecipes.map((recipe) => recipe.title)}
+        saving={createMenuMutation.isPending}
+        onSubmit={handleCreateMenu}
+      />
 
       <DateSelectionDialog
         open={dateDialogOpen}
