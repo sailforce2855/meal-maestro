@@ -12,6 +12,7 @@ import { toRecipeResponse } from "@/lib/recipe-response-mapper";
 import { normalizeUtensils } from "@/lib/recipe-utils";
 import { RecipeValidator } from "@/lib/recipe-validator";
 import { recipeAccessCondition } from "@/lib/partnership-service";
+import { ImageService } from "@/lib/image-service";
 import {
   parseBody,
   RecipePostBodySchema,
@@ -317,6 +318,33 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// Best effort: the recipes are already gone, so a storage failure must not fail the request.
+async function deleteRecipeImages(
+  deletedRecipes: { imageUrl: string | null; userId: string }[],
+) {
+  const withImage = deletedRecipes.filter((recipe) => recipe.imageUrl);
+  if (withImage.length === 0) return;
+
+  try {
+    const imageService = new ImageService();
+    const results = await Promise.all(
+      withImage.map((recipe) =>
+        imageService.deleteRecipeImage(recipe.imageUrl!, recipe.userId),
+      ),
+    );
+    for (const result of results) {
+      if (!result.success) {
+        console.warn(
+          "Failed to delete recipe image during bulk cleanup:",
+          result.error,
+        );
+      }
+    }
+  } catch (error) {
+    console.warn("Recipe image cleanup failed after bulk delete:", error);
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   const authResult = await requireAuth();
 
@@ -336,7 +364,13 @@ export async function DELETE(request: NextRequest) {
     const deletedRecipes = await db
       .delete(recipes)
       .where(and(accessCondition, inArray(recipes.id, ids)))
-      .returning({ id: recipes.id });
+      .returning({
+        id: recipes.id,
+        imageUrl: recipes.imageUrl,
+        userId: recipes.userId,
+      });
+
+    await deleteRecipeImages(deletedRecipes);
 
     return NextResponse.json({
       success: true,
