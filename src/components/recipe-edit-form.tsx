@@ -8,6 +8,7 @@ import {
   RecipeSeason,
   RecipeSection,
 } from "@/types/recipe";
+import { splitIntoSections, withoutDefaultSection } from "@/lib/recipe-sections";
 import { validateRecipeInput } from "@/lib/recipe-utils";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,7 +18,10 @@ import { AlertCircle } from "lucide-react";
 
 import type { ConversationStore } from "@/lib/conversation-store";
 import { useAutoSave } from "./recipe-edit/hooks/use-auto-save";
-import { FormTransformerService } from "./recipe-edit/services/form-transformer";
+import {
+  FormTransformerService,
+  type AIRecipeData,
+} from "./recipe-edit/services/form-transformer";
 import { BasicInformationSection } from "./recipe-edit/components/basic-information-section";
 import { IngredientsSection } from "./recipe-edit/components/ingredients-section";
 import { InstructionsSection } from "./recipe-edit/components/instructions-section";
@@ -39,6 +43,43 @@ interface RecipeEditFormProps {
   conversationStore?: ConversationStore;
   conversationGreetingContext?: string;
   enableChatReset?: boolean;
+}
+
+function createEmptyIngredient(): RecipeIngredient {
+  return {
+    id: FormTransformerService.generateIngredientId(),
+    name: "",
+    amount: null,
+    unit: null,
+    notes: "",
+    purchase: "",
+  };
+}
+
+/** The same recipe divided into sections; sections that it already has are kept. */
+function toSectioned(formData: RecipeInput, defaultTitle: string): RecipeInput {
+  const sections = formData.sections?.length
+    ? formData.sections
+    : splitIntoSections(formData, defaultTitle).map((section) => ({
+        ...section,
+        id: FormTransformerService.generateSectionId(),
+        ingredients: section.ingredients.length
+          ? section.ingredients
+          : [createEmptyIngredient()],
+      }));
+  return {
+    ...formData,
+    sections,
+    ingredients: sections.flatMap((section) => section.ingredients),
+    description: "",
+  };
+}
+
+function joinInstructions(sections: RecipeSection[] | null | undefined): string {
+  return (sections ?? [])
+    .map((section) => section.instructions)
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 // Export auto-save function for external use (backward compatibility)
@@ -64,23 +105,16 @@ export function RecipeEditForm({
 }: RecipeEditFormProps) {
   const t = useTranslations("recipeForm");
 
-  const [formData, setFormData] = useState<RecipeInput>({
+  const defaultTitle = t("defaultSectionTitle");
+
+  const [formData, setFormData] = useState<RecipeInput>(() => toSectioned({
     title: recipe.title,
     ingredients:
       recipe.ingredients.length > 0
         ? recipe.ingredients.map((ing) => ({ ...ing }))
         : recipe.sections?.flatMap((section) =>
             section.ingredients.map((ing) => ({ ...ing }))
-          ) || [
-            {
-              id: FormTransformerService.generateIngredientId(),
-              name: "",
-              amount: null,
-              unit: null,
-              notes: "",
-              purchase: "",
-            },
-          ],
+          ) || [createEmptyIngredient()],
     sections: recipe.sections || [],
     servings: recipe.servings || 4,
     reference: recipe.reference ?? "",
@@ -101,9 +135,8 @@ export function RecipeEditForm({
     characteristics: recipe.characteristics || [],
     season: recipe.season || RecipeSeason.YEAR_ROUND,
     nutrition: recipe.nutrition || null,
-  });
-  const hasSectionsInitially = (recipe.sections?.length ?? 0) > 0;
-  const [useSections, setUseSections] = useState<boolean>(hasSectionsInitially);
+  }, defaultTitle));
+  const [useSections, setUseSections] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -123,11 +156,30 @@ export function RecipeEditForm({
         formData
       );
 
-      setFormData(updatedFormData);
+      const { sections, ingredients, description } =
+        (aiRecipeData as AIRecipeData | null) ?? {};
+      if (sections?.length) {
+        setUseSections(true);
+        setFormData({ ...updatedFormData, description: "" });
+      } else if (useSections && (ingredients?.length || description)) {
+        // A new recipe without sections replaces the ones in the form
+        setFormData(
+          toSectioned(
+            {
+              ...updatedFormData,
+              description: description || joinInstructions(formData.sections),
+              sections: [],
+            },
+            defaultTitle
+          )
+        );
+      } else {
+        setFormData(updatedFormData);
+      }
       setErrors([]);
       FormTransformerService.scrollToFormOnMobile(layoutMode);
     },
-    [formData, layoutMode]
+    [formData, layoutMode, useSections, defaultTitle]
   );
 
   const handleSave = useCallback(async () => {
@@ -135,7 +187,7 @@ export function RecipeEditForm({
       formData.total_time ??
       (typeof formData.prep_time === "number" ? formData.prep_time : null);
     const formWithDerivedTotal = {
-      ...formData,
+      ...withoutDefaultSection(formData, defaultTitle),
       total_time: derivedTotalTime,
     };
 
@@ -157,7 +209,7 @@ export function RecipeEditForm({
     } catch (error) {
       console.error("Save failed:", error);
     }
-  }, [formData, onSave, standalone]);
+  }, [formData, onSave, standalone, defaultTitle]);
 
   const handleIngredientsChange = useCallback(
     (ingredients: RecipeIngredient[]) => {
@@ -180,10 +232,7 @@ export function RecipeEditForm({
           ? ""
           : prev.description && prev.description.trim().length > 0
           ? prev.description
-          : sections
-              .map((section) => section.instructions)
-              .filter(Boolean)
-              .join("\n\n");
+          : joinInstructions(sections);
 
         return {
           ...prev,
@@ -204,39 +253,7 @@ export function RecipeEditForm({
       setUseSections(enableSections);
       setFormData((prev) => {
         if (enableSections) {
-          const initialSections =
-            prev.sections && prev.sections.length > 0
-              ? prev.sections
-              : [
-                  {
-                    id: FormTransformerService.generateSectionId(),
-                    title: t("defaultSectionTitle"),
-                    ingredients:
-                      prev.ingredients && prev.ingredients.length > 0
-                        ? prev.ingredients
-                        : [
-                            {
-                              id: FormTransformerService.generateIngredientId(),
-                              name: "",
-                              amount: null,
-                              unit: null,
-                              notes: "",
-                              purchase: "",
-                            },
-                          ],
-                    instructions: prev.description || "",
-                  },
-                ];
-
-          const flattened = initialSections.flatMap(
-            (section) => section.ingredients
-          );
-          return {
-            ...prev,
-            sections: initialSections,
-            ingredients: flattened,
-            description: "",
-          };
+          return toSectioned(prev, defaultTitle);
         }
 
         const flattenedFromSections = prev.sections?.flatMap(
@@ -245,12 +262,7 @@ export function RecipeEditForm({
         const combinedDescription =
           prev.description && prev.description.trim().length > 0
             ? prev.description
-            : prev.sections
-            ? prev.sections
-                .map((section) => section.instructions)
-                .filter(Boolean)
-                .join("\n\n")
-            : "";
+            : joinInstructions(prev.sections);
 
         return {
           ...prev,
@@ -263,7 +275,7 @@ export function RecipeEditForm({
         };
       });
     },
-    [t]
+    [defaultTitle]
   );
 
   const handleAddSection = useCallback(() => {
@@ -272,17 +284,8 @@ export function RecipeEditForm({
         ...(prev.sections || []),
         {
           id: FormTransformerService.generateSectionId(),
-          title: t("defaultSectionTitle"),
-          ingredients: [
-            {
-              id: FormTransformerService.generateIngredientId(),
-              name: "",
-              amount: null,
-              unit: null,
-              notes: "",
-              purchase: "",
-            },
-          ],
+          title: defaultTitle,
+          ingredients: [createEmptyIngredient()],
           instructions: "",
         },
       ];
@@ -293,7 +296,7 @@ export function RecipeEditForm({
         ingredients: nextSections.flatMap((section) => section.ingredients),
       };
     });
-  }, [t]);
+  }, [defaultTitle]);
 
   const FormSections = useMemo(
     () => (
@@ -329,18 +332,7 @@ export function RecipeEditForm({
 
         {useSections ? (
           <SectionsSection
-            sections={
-              formData.sections && formData.sections.length > 0
-                ? formData.sections
-                : [
-                    {
-                      id: FormTransformerService.generateSectionId(),
-                      title: t("defaultSectionTitle"),
-                      ingredients: formData.ingredients,
-                      instructions: formData.description,
-                    },
-                  ]
-            }
+            sections={formData.sections ?? []}
             onChange={handleSectionsChange}
             onAddSection={handleAddSection}
             disabled={loading}
@@ -503,18 +495,7 @@ export function RecipeEditForm({
 
         {useSections ? (
           <SectionsSection
-            sections={
-              formData.sections && formData.sections.length > 0
-                ? formData.sections
-                : [
-                    {
-                      id: FormTransformerService.generateSectionId(),
-                      title: t("defaultSectionTitle"),
-                      ingredients: formData.ingredients,
-                      instructions: formData.description,
-                    },
-                  ]
-            }
+            sections={formData.sections ?? []}
             onChange={handleSectionsChange}
             onAddSection={handleAddSection}
             disabled={loading}

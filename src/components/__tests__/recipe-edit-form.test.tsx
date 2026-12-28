@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { RecipeEditForm } from "@/components/recipe-edit-form";
 import {
@@ -116,10 +116,51 @@ describe("RecipeEditForm", () => {
       <RecipeEditForm recipe={baseRecipe} onSave={vi.fn()} standalone />
     );
 
-    expect(screen.getByText("IngredientsSection")).toBeInTheDocument();
-    const toggle = screen.getByRole("checkbox");
-    fireEvent.click(toggle);
-    expect(screen.queryByText("IngredientsSection")).not.toBeInTheDocument();
     expect(screen.getByText("SectionsSection")).toBeInTheDocument();
+    const toggle = screen.getByRole("checkbox");
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    expect(screen.queryByText("SectionsSection")).not.toBeInTheDocument();
+    expect(screen.getByText("IngredientsSection")).toBeInTheDocument();
+  });
+
+  it("saves a simple recipe without sections, also when nothing was changed", async () => {
+    const handleSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <RecipeEditForm recipe={baseRecipe} onSave={handleSave} standalone />
+    );
+    fireEvent.click(screen.getByText("saveChanges"));
+
+    await waitFor(() => expect(handleSave).toHaveBeenCalledOnce());
+    expect(handleSave.mock.calls[0][0]).toMatchObject({
+      sections: [],
+      ingredients: baseRecipe.ingredients,
+      description: baseRecipe.description,
+    });
+  });
+
+  it("saves headings in the instructions as sections", async () => {
+    const handleSave = vi.fn().mockResolvedValue(undefined);
+    const description = "**Rijst**\nKook met salt.\n**Saus**\nMeng pepper.";
+    const ingredients = [
+      ...baseRecipe.ingredients,
+      { id: "ing-2", name: "Pepper", amount: 1, unit: "g" },
+    ];
+    render(
+      <RecipeEditForm
+        recipe={{ ...baseRecipe, description, ingredients }}
+        onSave={handleSave}
+        standalone
+      />
+    );
+    fireEvent.click(screen.getByText("saveChanges"));
+
+    await waitFor(() => expect(handleSave).toHaveBeenCalledOnce());
+    const saved = handleSave.mock.calls[0][0];
+    expect(saved.description).toBe("");
+    expect(saved.sections).toMatchObject([
+      { title: "Rijst", instructions: "Kook met salt.", ingredients: [{ name: "Salt" }] },
+      { title: "Saus", instructions: "Meng pepper.", ingredients: [{ name: "Pepper" }] },
+    ]);
   });
 });

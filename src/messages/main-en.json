@@ -313,7 +313,7 @@
     "basicInformation": "Basic Information",
     "instructions": "Instructions",
     "useSectionsLabel": "Use sections (sauce, topping, dough…)",
-    "useSectionsDescription": "Split ingredients and instructions into separate sections for multi-part recipes. Leave off for simple dishes.",
+    "useSectionsDescription": "Split ingredients and instructions into parts. For a simple recipe, keep the single section called Main.",
     "sections": "Sections",
     "sectionTitle": "Section title",
     "sectionIngredients": "Ingredients",
