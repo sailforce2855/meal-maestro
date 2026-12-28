@@ -1,19 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAddToShoppingList } from "@/components/recipes/add-to-shopping-list";
 import { IngredientRow } from "@/components/recipes/ingredient-row";
 import { ShoppingListActions } from "@/components/recipes/shopping-list-actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getIngredientDisplay } from "@/lib/ingredient-display";
 import { combineMenuIngredients } from "@/lib/menu-shopping";
+import { getShoppingDisplay } from "@/lib/shopping-merge";
 import type { Recipe } from "@/types/recipe";
-import {
-  IngredientFormatterService,
-  createTranslationAdapter,
-} from "@/utils/ingredient-pluralization";
 
 interface MenuShoppingProps {
   dishes: Recipe[];
@@ -23,14 +18,6 @@ interface MenuShoppingProps {
 export function MenuShopping({ dishes, servings }: MenuShoppingProps) {
   const t = useTranslations("menus");
   const tUnits = useTranslations("units");
-  const tIngredientPlurals = useTranslations("ingredientPlurals");
-  const formatter = useMemo(
-    () =>
-      new IngredientFormatterService(
-        createTranslationAdapter(tUnits, tIngredientPlurals)
-      ),
-    [tUnits, tIngredientPlurals]
-  );
   const ingredients = combineMenuIngredients(dishes, servings);
   const shopping = useAddToShoppingList(null, ingredients);
 
@@ -50,7 +37,7 @@ export function MenuShopping({ dishes, servings }: MenuShoppingProps) {
           <IngredientRow
             key={ingredient.id}
             id={ingredient.id}
-            display={getIngredientDisplay(ingredient, formatter, tUnits)}
+            display={getShoppingDisplay(ingredient, tUnits)}
             selection={
               shopping.selectionMode
                 ? {

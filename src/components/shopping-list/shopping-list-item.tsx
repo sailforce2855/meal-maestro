@@ -6,7 +6,7 @@ import { GripVertical, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import { getAmountLabel } from "@/lib/unit-label";
+import { getShoppingDisplay } from "@/lib/shopping-merge";
 import { cn } from "@/lib/utils";
 import type { ShoppingListItem } from "@/lib/shopping-list-types";
 
@@ -22,7 +22,7 @@ export function ShoppingListItemRow({
   onDelete,
 }: ShoppingListItemRowProps) {
   const tUnits = useTranslations("units");
-  const amountLabel = getAmountLabel(item.amount, item.unit, tUnits);
+  const display = getShoppingDisplay(item, tUnits);
   const {
     attributes,
     listeners,
@@ -73,12 +73,12 @@ export function ShoppingListItemRow({
             item.checked && "line-through text-muted-foreground"
           )}
         >
-          {amountLabel && (
+          {display.amount && (
             <span className="text-primary font-medium mr-1">
-              {amountLabel}
+              {display.amount}
             </span>
           )}
-          <span>{item.name}</span>
+          <span>{display.name}</span>
         </span>
         {item.notes && (
           <span className="text-xs text-muted-foreground truncate">

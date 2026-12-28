@@ -139,9 +139,9 @@ describe("RecipeValidator.normalizeIngredient", () => {
     expect(RecipeValidator.normalizeIngredient(tl).unit).toBe("tsp");
   });
 
-  it("removes unit for 'stuk'/'stuks'/'pieces'", () => {
+  it("stores 'stuk'/'stuks'/'pieces' as 'st'", () => {
     const stuk = { ...base, unit: "stuk" };
-    expect(RecipeValidator.normalizeIngredient(stuk).unit).toBeNull();
+    expect(RecipeValidator.normalizeIngredient(stuk).unit).toBe("st");
   });
 
   it("keeps valid standard units", () => {
@@ -149,9 +149,9 @@ describe("RecipeValidator.normalizeIngredient", () => {
     expect(RecipeValidator.normalizeIngredient(grams).unit).toBe("g");
   });
 
-  it("nullifies unknown units", () => {
-    const weird = { ...base, unit: "handful" };
-    expect(RecipeValidator.normalizeIngredient(weird).unit).toBeNull();
+  it("keeps custom units", () => {
+    const custom = { ...base, unit: "handful" };
+    expect(RecipeValidator.normalizeIngredient(custom).unit).toBe("handful");
   });
 
   it("keeps 'naar smaak' and 'to taste'", () => {

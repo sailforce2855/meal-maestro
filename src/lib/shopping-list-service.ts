@@ -2,7 +2,12 @@ import { db } from "@/db";
 import { shoppingListItems } from "@/db/schema";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { getPartnerUserIds } from "@/lib/partnership-service";
-import { areUnitsCompatible, mergeAmounts } from "@/lib/recipe-utils";
+import {
+  findMerge,
+  mergeInto,
+  toShoppingIngredient,
+  type ShoppingIngredient,
+} from "@/lib/shopping-merge";
 import type {
   ShoppingListItem,
   AddFromRecipeIngredient,
@@ -288,58 +293,35 @@ export async function addFromRecipe(
   const newRows: (typeof shoppingListItems.$inferInsert)[] = [];
   let merged = 0;
 
+  // The same product can occur more than once in a recipe
+  const incoming: ShoppingIngredient[] = [];
   for (const ingredient of ingredients) {
-    const nameLower = ingredient.name.toLowerCase();
+    const item = toShoppingIngredient<ShoppingIngredient>({
+      ...ingredient,
+      amount: ingredient.amount ?? null,
+      unit: ingredient.unit ?? null,
+    });
+    if (!mergeInto(incoming, item)) incoming.push(item);
+  }
 
-    // Case-insensitive name match
-    const match = existing.find((item) => item.name.toLowerCase() === nameLower);
+  for (const ingredient of incoming) {
+    const match = findMerge(existing, ingredient);
 
     if (match) {
-      // Both have null amounts — already on list, skip
-      if (match.amount === null && ingredient.amount === null) {
-        continue;
-      }
+      // Without amounts there is nothing to add up: it is already on the list
+      if (match.amount === null) continue;
 
-      // Both have amounts and compatible units — merge
-      if (
-        match.amount !== null &&
-        ingredient.amount !== null &&
-        areUnitsCompatible(match.unit, ingredient.unit)
-      ) {
-        let mergedAmount: number;
-        let mergedUnit: string | null;
+      await db
+        .update(shoppingListItems)
+        .set({ amount: String(match.amount), unit: match.unit })
+        .where(eq(shoppingListItems.id, match.item.id));
 
-        if (match.unit === null && ingredient.unit === null) {
-          // Both null units, just sum amounts
-          mergedAmount = match.amount + ingredient.amount;
-          mergedUnit = null;
-        } else {
-          // areUnitsCompatible guarantees neither is null here if one is non-null
-          const result = mergeAmounts(
-            match.amount,
-            match.unit!,
-            ingredient.amount,
-            ingredient.unit!,
-          );
-          mergedAmount = result.amount;
-          mergedUnit = result.unit;
-        }
+      // Update local cache so subsequent ingredients see the merged state
+      match.item.amount = match.amount;
+      match.item.unit = match.unit;
 
-        await db
-          .update(shoppingListItems)
-          .set({
-            amount: String(mergedAmount),
-            unit: mergedUnit,
-          })
-          .where(eq(shoppingListItems.id, match.id));
-
-        // Update local cache so subsequent ingredients see the merged state
-        match.amount = mergedAmount;
-        match.unit = mergedUnit;
-
-        merged++;
-        continue;
-      }
+      merged++;
+      continue;
     }
 
     // No match or incompatible — insert as new item
@@ -348,7 +330,7 @@ export async function addFromRecipe(
       name: ingredient.name,
       amount: ingredient.amount != null ? String(ingredient.amount) : null,
       unit: ingredient.unit ?? null,
-      notes: ingredient.notes ?? null,
+      notes: ingredient.notes || null,
       recipeId,
       checked: false,
       sortOrder: nextSort++,

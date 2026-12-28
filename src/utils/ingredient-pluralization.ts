@@ -4,6 +4,7 @@ import {
   formatFraction,
   pluralizeUnit,
 } from "@/lib/recipe-utils";
+import { getCountedName } from "@/lib/ingredient-standard";
 import { getUnitLabel } from "@/lib/unit-label";
 
 // Translation adapter interfaces
@@ -120,10 +121,9 @@ export class IngredientFormatterService {
     const pluralizedUnit = pluralizeUnit(finalUnit, finalAmount);
 
     // Apply ingredient name pluralization
-    const pluralizedIngredientName = this.applyIngredientPluralization(
-      ingredient.name,
-      finalAmount
-    );
+    const pluralizedIngredientName =
+      getCountedName(ingredient.name, finalAmount, finalUnit) ??
+      this.applyIngredientPluralization(ingredient.name, finalAmount);
 
     // Build final display string
     const amount = formatFraction(finalAmount);

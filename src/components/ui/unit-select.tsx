@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { useCustomUnits } from "@/hooks/use-custom-units";
 // Standard cooking units - could be derived from translation keys in the future
-const STANDARD_COOKING_UNITS = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove", "cup", "fl oz", "oz", "lb"];
+const STANDARD_COOKING_UNITS = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove", "st", "cup", "fl oz", "oz", "lb"];
 const IMPERIAL_UNITS = ["cup", "fl oz", "oz", "lb"];
 
 interface UnitSelectProps {
@@ -56,8 +56,17 @@ export function UnitSelect({
 
   // Fallback to standard units if custom units fail to load
   const safeCustomUnits = React.useMemo(() => {
-    return Array.isArray(customUnits) ? customUnits : [];
+    return Array.isArray(customUnits)
+      ? customUnits.filter(
+          (unit) => !STANDARD_COOKING_UNITS.includes(unit.unit_name)
+        )
+      : [];
   }, [customUnits]);
+  const isUnlistedValue =
+    !!value &&
+    value !== "none" &&
+    !STANDARD_COOKING_UNITS.includes(value) &&
+    !safeCustomUnits.some((unit) => unit.unit_name === value);
 
   const handleAddCustomUnit = async () => {
     if (!newUnitInput.trim()) return;
@@ -138,6 +147,13 @@ export function UnitSelect({
               <span className="font-medium">{tUnits(unit) || unit}</span>
             </SelectItem>
           ))}
+
+          {/* Unit of this ingredient that is not in either list */}
+          {isUnlistedValue && (
+            <SelectItem value={value}>
+              <span className="font-medium">{value}</span>
+            </SelectItem>
+          )}
 
           {/* Custom units */}
           {safeCustomUnits.length > 0 && (

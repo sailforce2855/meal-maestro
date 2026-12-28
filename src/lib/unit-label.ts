@@ -16,6 +16,7 @@ const TRANSLATED_UNITS = new Set([
   "oz",
   "lb",
   "lbs",
+  "st",
 ]);
 
 /** Unit in the user's language; custom units stay as entered. */

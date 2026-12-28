@@ -1,5 +1,6 @@
 import type { RecipeIngredient } from "@/types/recipe";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
+import { getCountedName } from "@/lib/ingredient-standard";
 import { normalizeIngredientUnit } from "@/lib/recipe-utils";
 import { getAmountLabel } from "@/lib/unit-label";
 
@@ -33,7 +34,14 @@ export function getIngredientDisplay(
       tUnits
     );
 
-    if (finalAmount > 1) {
+    const countedName = getCountedName(
+      ingredient.name,
+      finalAmount,
+      normalized?.unit ?? ingredient.unit
+    );
+    if (countedName) {
+      name = countedName;
+    } else if (finalAmount > 1) {
       name = formatter.pluralizeIngredientName(ingredient.name);
     } else if (finalAmount === 1) {
       name = formatter.singularizeIngredientName(ingredient.name);

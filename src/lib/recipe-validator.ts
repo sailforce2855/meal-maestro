@@ -1,4 +1,5 @@
 import { RecipeIngredient, RecipeSection } from "@/types/recipe";
+import { standardizeIngredient } from "@/lib/ingredient-standard";
 import {
   MAX_NOTES_LENGTH,
   MAX_PAIRING_WINE_LENGTH,
@@ -97,34 +98,21 @@ export class RecipeValidator {
         case "teentjes":
           normalizedUnit = "clove";
           break;
-        case "stuk":
-        case "stuks":
-        case "units.stuk":
-        case "pieces":
+        case "":
+        case "none":
           normalizedUnit = null;
           break;
-        default: {
-          const validUnits = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove"];
-          if (
-            !validUnits.includes(normalizedUnit) &&
-            normalizedUnit !== "naar smaak" &&
-            normalizedUnit !== "to taste"
-          ) {
-            normalizedUnit = null;
-          }
-          break;
-        }
       }
     }
 
-    return {
+    return standardizeIngredient({
       ...ingredient,
       amount:
         ingredient.amount === 0 || typeof ingredient.amount === "undefined"
           ? null
           : ingredient.amount,
       unit: normalizedUnit,
-    };
+    });
   }
 
   /**

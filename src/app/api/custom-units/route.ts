@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     const unitName = parsed.data.unit_name.trim();
 
     // Check if it conflicts with standard units (business logic, not schema concern)
-    const standardUnits = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove"];
+    const standardUnits = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove", "st"];
     if (standardUnits.includes(unitName.toLowerCase())) {
       return NextResponse.json(
         {

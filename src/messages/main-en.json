@@ -633,7 +633,8 @@
     "fl oz": "fl oz",
     "oz": "oz",
     "lb": "lb",
-    "lbs": "lbs"
+    "lbs": "lbs",
+    "st": "pc"
   },
   "unitSelect": {
     "custom": "custom",

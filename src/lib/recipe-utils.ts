@@ -567,6 +567,13 @@ export function pluralizeUnit(
     "fl oz": "fl oz",
     oz: "oz",
     lb: "lbs",
+    takje: "takjes",
+    blaadje: "blaadjes",
+    draadje: "draadjes",
+    plakje: "plakjes",
+    bakje: "bakjes",
+    zakje: "zakjes",
+    blikje: "blikjes",
   };
   if (amount <= 1) {
     const singularForm = Object.keys(singularToPlural).find(
