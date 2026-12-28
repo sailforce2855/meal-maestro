@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SHOPPING_CATEGORIES } from "@/lib/shopping-category";
+import { MAIN_STORE_ID } from "@/lib/shopping-stores";
 import { NextResponse } from "next/server";
 import {
   RecipeCategory,
@@ -230,6 +231,31 @@ export function parseBody<T>(
 export const CategoryChoiceBodySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(500),
   category: z.enum(SHOPPING_CATEGORIES),
+});
+
+const StoreIdSchema = z.string().min(1).max(64);
+
+export const StorePreferencesBodySchema = z.object({
+  stores: z
+    .array(
+      z.object({
+        id: StoreIdSchema,
+        name: z.string().trim().min(1, "Name is required").max(40),
+      }),
+    )
+    .max(20)
+    .refine(
+      (stores) =>
+        new Set(stores.map((store) => store.id)).size === stores.length &&
+        stores.some((store) => store.id === MAIN_STORE_ID),
+      "Stores must be unique and include the main store",
+    ),
+  category_stores: z.partialRecord(z.enum(SHOPPING_CATEGORIES), StoreIdSchema),
+});
+
+export const ProductStoreBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(500),
+  store_id: StoreIdSchema.nullable(),
 });
 
 // Menus

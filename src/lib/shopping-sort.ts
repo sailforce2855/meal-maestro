@@ -1,73 +1,126 @@
 import {
-  getShoppingCategory,
   SHOPPING_CATEGORIES,
-  type CategoryChoices,
   type ShoppingCategory,
 } from "@/lib/shopping-category";
 import type { ShoppingListItem } from "@/lib/shopping-list-types";
+import type { ShoppingStore } from "@/lib/shopping-stores";
 
-export const SHOPPING_SORTS = ["category", "name", "own"] as const;
+export const SHOPPING_SORTS = ["store", "category", "name", "own"] as const;
 export type ShoppingSort = (typeof SHOPPING_SORTS)[number];
 
+/** An item together with where it is found. */
+export interface PlacedItem {
+  item: ShoppingListItem;
+  category: ShoppingCategory;
+  storeId: string;
+}
+
 export interface ShoppingGroup {
-  /** Null when the list is not divided into categories. */
-  category: ShoppingCategory | null;
-  items: ShoppingListItem[];
+  /** What the heading shows; null for a list without headings. */
+  heading: { store: ShoppingStore } | { category: ShoppingCategory } | null;
+  items: PlacedItem[];
 }
 
-const byName = (a: ShoppingListItem, b: ShoppingListItem) =>
-  a.name.localeCompare(b.name, "nl", { sensitivity: "base" });
+const byName = (a: PlacedItem, b: PlacedItem) =>
+  a.item.name.localeCompare(b.item.name, "nl", { sensitivity: "base" });
 
-/** The items in the chosen order, divided into the categories of the shop if asked. */
+const byCategory = (a: PlacedItem, b: PlacedItem) =>
+  SHOPPING_CATEGORIES.indexOf(a.category) -
+    SHOPPING_CATEGORIES.indexOf(b.category) || byName(a, b);
+
+/** The items in the chosen order, divided into stores or categories if asked. */
 export function groupShoppingItems(
-  items: ShoppingListItem[],
+  items: PlacedItem[],
   sort: ShoppingSort,
-  choices?: CategoryChoices,
+  stores: ShoppingStore[]
 ): ShoppingGroup[] {
-  if (sort === "own") {
-    const sorted = [...items].sort((a, b) => a.sort_order - b.sort_order);
-    return [{ category: null, items: sorted }];
+  let groups: ShoppingGroup[];
+  switch (sort) {
+    case "store":
+      groups = stores.map((store) => ({
+        heading: { store },
+        items: items.filter((i) => i.storeId === store.id).sort(byCategory),
+      }));
+      break;
+    case "category":
+      groups = SHOPPING_CATEGORIES.map((category) => ({
+        heading: { category },
+        items: items.filter((i) => i.category === category).sort(byName),
+      }));
+      break;
+    case "name":
+      groups = [{ heading: null, items: [...items].sort(byName) }];
+      break;
+    case "own":
+      groups = [
+        {
+          heading: null,
+          items: [...items].sort(
+            (a, b) => a.item.sort_order - b.item.sort_order
+          ),
+        },
+      ];
   }
-  const sorted = [...items].sort(byName);
-  if (sort === "name") return [{ category: null, items: sorted }];
-
-  return SHOPPING_CATEGORIES.map((category) => ({
-    category,
-    items: sorted.filter(
-      (item) => getShoppingCategory(item, choices) === category,
-    ),
-  })).filter((group) => group.items.length > 0);
+  return groups.filter((group) => group.items.length > 0);
 }
 
-// The chosen order is remembered on this device
-const STORAGE_KEY = "shopping-list-sort";
-const listeners = new Set<() => void>();
-let current: ShoppingSort | null = null;
+/**
+ * Puts the visible ids in their new order without moving the other ones, so
+ * dragging within one store leaves the rest of the list alone.
+ */
+export function reorderVisible(allIds: string[], visibleIds: string[]): string[] {
+  const visible = new Set(visibleIds);
+  let next = 0;
+  return allIds.map((id) => (visible.has(id) ? visibleIds[next++] : id));
+}
 
-export const shoppingSortStore = {
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
-  get(): ShoppingSort {
-    if (current) return current;
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // Storage can be blocked; the default works too
-    }
-    current = SHOPPING_SORTS.find((sort) => sort === stored) ?? "category";
-    return current;
-  },
-  getServer: (): ShoppingSort => "category",
-  set(sort: ShoppingSort) {
-    current = sort;
-    try {
-      localStorage.setItem(STORAGE_KEY, sort);
-    } catch {
-      // Then it lasts until the page is reloaded
-    }
-    listeners.forEach((listener) => listener());
-  },
-};
+/** A choice that is remembered on this device. */
+function createStoredChoice<T extends string>(
+  key: string,
+  fallback: T,
+  isValid: (value: string) => boolean
+) {
+  const listeners = new Set<() => void>();
+  let current: T | null = null;
+
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    get(): T {
+      if (current !== null) return current;
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(key);
+      } catch {
+        // Storage can be blocked; the default works too
+      }
+      current = stored !== null && isValid(stored) ? (stored as T) : fallback;
+      return current;
+    },
+    getServer: (): T => fallback,
+    set(value: T) {
+      current = value;
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Then it lasts until the page is reloaded
+      }
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
+export const shoppingSortStore = createStoredChoice<ShoppingSort>(
+  "shopping-list-sort",
+  "category",
+  (value) => (SHOPPING_SORTS as readonly string[]).includes(value)
+);
+
+/** Store to show, or an empty string for all stores. */
+export const storeFilterStore = createStoredChoice<string>(
+  "shopping-list-store",
+  "",
+  () => true
+);

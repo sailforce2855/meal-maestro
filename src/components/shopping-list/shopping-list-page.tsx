@@ -23,7 +23,13 @@ import { toast } from "sonner";
 import { ShoppingListItemRow } from "@/components/shopping-list/shopping-list-item";
 import { AddItemBar } from "@/components/shopping-list/add-item-bar";
 import { ClearActions } from "@/components/shopping-list/clear-actions";
+import { ItemPlaceDialog } from "@/components/shopping-list/item-place-dialog";
 import { SortControl } from "@/components/shopping-list/sort-control";
+import { StoreFilter } from "@/components/shopping-list/store-filter";
+import {
+  useSetProductStore,
+  useStoreSettings,
+} from "@/lib/hooks/use-store-settings";
 import {
   useCategoryChoicesQuery,
   useSetCategoryMutation,
@@ -41,8 +47,14 @@ import {
   getShoppingCategory,
   type ShoppingCategory,
 } from "@/lib/shopping-category";
-import type { ShoppingListItem } from "@/lib/shopping-list-types";
-import { groupShoppingItems, shoppingSortStore } from "@/lib/shopping-sort";
+import {
+  groupShoppingItems,
+  reorderVisible,
+  shoppingSortStore,
+  storeFilterStore,
+  type PlacedItem,
+} from "@/lib/shopping-sort";
+import { getCategoryStoreId, getProductStoreId } from "@/lib/shopping-stores";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -61,6 +73,14 @@ export function ShoppingListPage() {
     shoppingSortStore.get,
     shoppingSortStore.getServer
   );
+  const chosenStoreId = useSyncExternalStore(
+    storeFilterStore.subscribe,
+    storeFilterStore.get,
+    storeFilterStore.getServer
+  );
+  const storeSettings = useStoreSettings();
+  const setProductStore = useSetProductStore();
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const t = useTranslations("shoppingList");
   const [checkedSectionOpen, setCheckedSectionOpen] = useState(true);
@@ -77,20 +97,56 @@ export function ShoppingListPage() {
     })
   );
 
+  const placedItems = useMemo(
+    () =>
+      items.map((item): PlacedItem => {
+        const category = getShoppingCategory(item, choices);
+        const storeId = getProductStoreId(item.name, category, storeSettings);
+        return { item, category, storeId };
+      }),
+    [items, choices, storeSettings]
+  );
+
+  // Ticked items keep their store in the row, so it stays put while shopping
+  const usedStores = useMemo(
+    () =>
+      storeSettings.stores
+        .map((store) => ({
+          ...store,
+          items: placedItems.filter(({ storeId }) => storeId === store.id),
+        }))
+        .filter((store) => store.items.length > 0)
+        .map(({ id, name, items: ofStore }) => ({
+          id,
+          name,
+          count: ofStore.filter(({ item }) => !item.checked).length,
+        })),
+    [placedItems, storeSettings.stores]
+  );
+  const filterId =
+    usedStores.length > 1 && usedStores.some(({ id }) => id === chosenStoreId)
+      ? chosenStoreId
+      : "";
+
   const { groups, uncheckedItems, checkedItems } = useMemo(() => {
-    const flat = (checked: boolean) =>
+    const visible = filterId
+      ? placedItems.filter(({ storeId }) => storeId === filterId)
+      : placedItems;
+    // One store needs no store heading, its categories are more useful
+    const shownSort = filterId && sort === "store" ? "category" : sort;
+    const group = (checked: boolean) =>
       groupShoppingItems(
-        items.filter((item) => item.checked === checked),
-        sort,
-        choices
+        visible.filter(({ item }) => item.checked === checked),
+        shownSort,
+        storeSettings.stores
       );
-    const groups = flat(false);
+    const groups = group(false);
     return {
       groups,
-      uncheckedItems: groups.flatMap((group) => group.items),
-      checkedItems: flat(true).flatMap((group) => group.items),
+      uncheckedItems: groups.flatMap((g) => g.items.map(({ item }) => item)),
+      checkedItems: group(true).flatMap((g) => g.items),
     };
-  }, [items, sort, choices]);
+  }, [placedItems, filterId, sort, storeSettings.stores]);
 
   const uncheckedIds = useMemo(
     () => uncheckedItems.map((item) => item.id),
@@ -107,9 +163,13 @@ export function ShoppingListPage() {
     if (oldIndex === -1 || newIndex === -1) return;
 
     const reordered = arrayMove(uncheckedItems, oldIndex, newIndex);
+    const ownOrder = [...items].sort((a, b) => a.sort_order - b.sort_order);
     const newIds = [
-      ...reordered.map((item) => item.id),
-      ...checkedItems.map((item) => item.id),
+      ...reorderVisible(
+        ownOrder.filter((item) => !item.checked).map((item) => item.id),
+        reordered.map((item) => item.id)
+      ),
+      ...ownOrder.filter((item) => item.checked).map((item) => item.id),
     ];
 
     reorderItems.mutate(
@@ -131,6 +191,13 @@ export function ShoppingListPage() {
         onError: () => toast.error("Failed to add item"),
       }
     );
+    // Otherwise the new item seems to disappear
+    const category = getShoppingCategory(parsed, choices);
+    const storeId = getProductStoreId(parsed.name, category, storeSettings);
+    const store = storeSettings.stores.find(({ id }) => id === storeId);
+    if (filterId && store && storeId !== filterId) {
+      toast.info(t("addedTo", { store: store.name }));
+    }
   };
 
   const handleToggle = (id: string, checked: boolean) => {
@@ -142,10 +209,27 @@ export function ShoppingListPage() {
     );
   };
 
-  const handleCategoryChange = (name: string, category: ShoppingCategory) => {
+  const editing = placedItems.find(({ item }) => item.id === editingId) ?? null;
+  const usualStoreId =
+    editing && getCategoryStoreId(editing.category, storeSettings);
+
+  const handleCategoryChange = (category: ShoppingCategory) => {
+    if (!editing) return;
     setCategory.mutate(
-      { name, category },
+      { name: editing.item.name, category },
       { onError: () => toast.error(t("categoryFailed")) }
+    );
+  };
+
+  const handleStoreChange = (storeId: string) => {
+    if (!editing) return;
+    setProductStore.mutate(
+      {
+        name: editing.item.name,
+        // The usual store needs no exception, so it keeps following the settings
+        store_id: storeId === usualStoreId ? null : storeId,
+      },
+      { onError: () => toast.error(t("storesFailed")) }
     );
   };
 
@@ -178,13 +262,13 @@ export function ShoppingListPage() {
   const hasItems = items.length > 0;
   const hasChecked = checkedItems.length > 0;
 
-  const renderItem = (item: ShoppingListItem, draggable = false) => (
+  const renderItem = ({ item, category }: PlacedItem, draggable = false) => (
     <ShoppingListItemRow
       key={item.id}
       item={item}
-      category={getShoppingCategory(item, choices)}
+      category={category}
       draggable={draggable}
-      onCategoryChange={handleCategoryChange}
+      onEditPlace={setEditingId}
       onToggle={handleToggle}
       onDelete={handleDelete}
     />
@@ -198,13 +282,16 @@ export function ShoppingListPage() {
           <ShoppingCart className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold text-foreground">{t("title")}</h1>
         </div>
-        <ClearActions
-          hasChecked={hasChecked}
-          hasItems={hasItems}
-          onClearChecked={handleClearChecked}
-          onClearAll={handleClearAll}
-          disabled={isMutating}
-        />
+        {/* These clear all stores, so not while only one is visible */}
+        {!filterId && (
+          <ClearActions
+            hasChecked={hasChecked}
+            hasItems={hasItems}
+            onClearChecked={handleClearChecked}
+            onClearAll={handleClearAll}
+            disabled={isMutating}
+          />
+        )}
       </div>
 
       {/* Add item bar */}
@@ -213,7 +300,14 @@ export function ShoppingListPage() {
       </div>
 
       {hasItems && (
-        <div className="mb-6">
+        <div className="mb-6 space-y-3">
+          {usedStores.length > 1 && (
+            <StoreFilter
+              stores={usedStores}
+              value={filterId}
+              onChange={storeFilterStore.set}
+            />
+          )}
           <SortControl value={sort} onChange={shoppingSortStore.set} />
         </div>
       )}
@@ -253,16 +347,28 @@ export function ShoppingListPage() {
             strategy={verticalListSortingStrategy}
           >
             <div className="space-y-6">
-              {groups.map(({ category, items: groupItems }) => (
-                <section key={category ?? "all"} className="space-y-2">
-                  {category && (
-                    <h2 className="text-sm font-semibold text-foreground">
-                      {t(`categories.${category}`)}
-                    </h2>
-                  )}
-                  {groupItems.map((item) => renderItem(item, sort === "own"))}
-                </section>
-              ))}
+              {groups.map(({ heading, items: groupItems }) => {
+                const title =
+                  heading &&
+                  ("store" in heading
+                    ? heading.store.name
+                    : t(`categories.${heading.category}`));
+                const key =
+                  heading &&
+                  ("store" in heading ? heading.store.id : heading.category);
+                return (
+                  <section key={key ?? "all"} className="space-y-2">
+                    {title && (
+                      <h2 className="text-sm font-semibold text-foreground">
+                        {title}
+                      </h2>
+                    )}
+                    {groupItems.map((placed) =>
+                      renderItem(placed, sort === "own")
+                    )}
+                  </section>
+                );
+              })}
             </div>
           </SortableContext>
         </DndContext>
@@ -286,11 +392,20 @@ export function ShoppingListPage() {
 
           {checkedSectionOpen && (
             <div className="space-y-2">
-              {checkedItems.map((item) => renderItem(item))}
+              {checkedItems.map((placed) => renderItem(placed))}
             </div>
           )}
         </div>
       )}
+
+      <ItemPlaceDialog
+        placed={editing}
+        stores={storeSettings.stores}
+        usualStoreId={usualStoreId}
+        onCategoryChange={handleCategoryChange}
+        onStoreChange={handleStoreChange}
+        onClose={() => setEditingId(null)}
+      />
     </div>
   );
 }

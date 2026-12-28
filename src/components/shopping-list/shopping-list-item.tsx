@@ -2,13 +2,12 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Trash2 } from "lucide-react";
+import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { getShoppingDisplay } from "@/lib/shopping-merge";
 import { cn } from "@/lib/utils";
-import { CategorySelect } from "@/components/shopping-list/category-select";
 import type { ShoppingCategory } from "@/lib/shopping-category";
 import type { ShoppingListItem } from "@/lib/shopping-list-types";
 
@@ -16,7 +15,8 @@ interface ShoppingListItemRowProps {
   item: ShoppingListItem;
   category: ShoppingCategory;
   draggable?: boolean;
-  onCategoryChange: (name: string, category: ShoppingCategory) => void;
+  /** Opens the panel with the category and store of this item. */
+  onEditPlace: (id: string) => void;
   onToggle: (id: string, checked: boolean) => void;
   onDelete: (id: string) => void;
 }
@@ -25,10 +25,11 @@ export function ShoppingListItemRow({
   item,
   category,
   draggable = false,
-  onCategoryChange,
+  onEditPlace,
   onToggle,
   onDelete,
 }: ShoppingListItemRowProps) {
+  const t = useTranslations("shoppingList");
   const tUnits = useTranslations("units");
   const display = getShoppingDisplay(item, tUnits);
   const {
@@ -75,9 +76,15 @@ export function ShoppingListItemRow({
         aria-label={`Mark ${item.name} as ${item.checked ? "unchecked" : "done"}`}
       />
 
-      {/* Item content; the category moves below the name when space is short */}
-      <div className="flex flex-1 flex-col items-start gap-1.5 min-w-0 sm:flex-row sm:items-center sm:gap-3">
-        <div className="flex flex-1 flex-col gap-0.5 min-w-0 max-w-full">
+      {/* Item content; on a phone the category only shows in the panel */}
+      <button
+        type="button"
+        data-slot="item-place"
+        aria-label={t("placeOf", { name: item.name })}
+        onClick={() => onEditPlace(item.id)}
+        className="flex min-w-0 flex-1 cursor-pointer items-center justify-start gap-3 text-left"
+      >
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
           <span
             className={cn(
               "text-sm leading-tight",
@@ -92,17 +99,16 @@ export function ShoppingListItemRow({
             <span>{display.name}</span>
           </span>
           {item.notes && (
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="max-w-full truncate text-xs text-muted-foreground">
               {item.notes}
             </span>
           )}
-        </div>
-        <CategorySelect
-          itemName={item.name}
-          value={category}
-          onChange={(value) => onCategoryChange(item.name, value)}
-        />
-      </div>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1 rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground sm:flex">
+          {t(`categories.${category}`)}
+          <ChevronDown className="h-3.5 w-3.5 opacity-50" />
+        </span>
+      </button>
 
       {/* Delete button */}
       <Button

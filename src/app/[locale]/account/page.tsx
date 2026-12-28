@@ -18,20 +18,21 @@ import { DeleteAccountModal } from "@/components/settings/delete-account-modal";
 import { LanguagePreferenceSetting } from "@/components/settings/language-preference-setting";
 import { ThemeMenu } from "@/components/theme-menu";
 import { UnitPreferenceSetting } from "@/components/settings/unit-preference-setting";
+import { StoreSettings } from "@/components/settings/store-settings";
 import { PartnerSharingSection } from "@/components/settings/partner-sharing-section";
 
 export default function AccountPage() {
   const t = useTranslations("account");
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   // Handle redirect in useEffect to avoid rendering during render cycle
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.push("/");
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
   // Show loading or nothing while redirecting
   if (!user) {
@@ -97,6 +98,9 @@ export default function AccountPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Stores of the shopping list */}
+        <StoreSettings />
 
         {/* Partner Sharing */}
         <PartnerSharingSection />

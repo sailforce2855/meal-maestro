@@ -43,6 +43,13 @@
       "when": 1798464341648,
       "tag": "0005_add_product_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798466707059,
+      "tag": "0006_add_stores",
+      "breakpoints": true
     }
   ]
 }

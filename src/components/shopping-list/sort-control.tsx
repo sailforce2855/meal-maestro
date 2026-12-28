@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowDownAZ, GripVertical, Tags } from "lucide-react";
+import { ArrowDownAZ, GripVertical, Store, Tags } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SHOPPING_SORTS, type ShoppingSort } from "@/lib/shopping-sort";
 import { cn } from "@/lib/utils";
 
-const ICONS = { category: Tags, name: ArrowDownAZ, own: GripVertical };
+const ICONS = { store: Store, category: Tags, name: ArrowDownAZ, own: GripVertical };
 
 interface SortControlProps {
   value: ShoppingSort;

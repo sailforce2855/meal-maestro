@@ -20,6 +20,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { ShoppingCategory } from "../lib/shopping-category";
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -552,6 +553,30 @@ export const productCategories = pgTable(
       .references(() => userProfiles.id, { onDelete: "cascade" }),
     productKey: text("product_key").notNull(),
     category: text("category").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.productKey] })],
+);
+
+// One row per user keeps every change atomic, as with menus.
+export const storePreferences = pgTable("store_preferences", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => userProfiles.id, { onDelete: "cascade" }),
+  stores: jsonb("stores").$type<{ id: string; name: string }[]>().notNull(),
+  categoryStores: jsonb("category_stores")
+    .$type<Partial<Record<ShoppingCategory, string>>>()
+    .notNull(),
+});
+
+// Only products that are not bought at the usual store of their category.
+export const productStores = pgTable(
+  "product_stores",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    productKey: text("product_key").notNull(),
+    storeId: text("store_id").notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.productKey] })],
 );

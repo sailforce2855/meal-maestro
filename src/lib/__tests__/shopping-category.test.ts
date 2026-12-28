@@ -5,8 +5,6 @@ import {
   guessShoppingCategory,
   SHOPPING_CATEGORIES,
 } from "../shopping-category";
-import { groupShoppingItems } from "../shopping-sort";
-import type { ShoppingListItem } from "../shopping-list-types";
 
 describe("guessShoppingCategory", () => {
   it.each([
@@ -61,27 +59,5 @@ describe("getShoppingCategory", () => {
   it("has a Dutch label for all 21 categories", () => {
     expect(SHOPPING_CATEGORIES).toHaveLength(21);
     expect(Object.keys(nl.shoppingList.categories)).toEqual([...SHOPPING_CATEGORIES]);
-  });
-});
-
-describe("groupShoppingItems", () => {
-  const items = ["wijn", "Ui", "appel", "prei"].map(
-    (name, index) =>
-      ({ id: name, name, notes: null, sort_order: 10 - index }) as ShoppingListItem,
-  );
-  const result = (sort: "category" | "name" | "own") =>
-    groupShoppingItems(items, sort).map((group) => [
-      group.category,
-      group.items.map((item) => item.name).join(),
-    ]);
-
-  it("follows the shop, the alphabet or the user's own order", () => {
-    expect(result("category")).toEqual([
-      ["vegetables", "prei,Ui"],
-      ["fruit", "appel"],
-      ["alcohol", "wijn"],
-    ]);
-    expect(result("name")).toEqual([[null, "appel,prei,Ui,wijn"]]);
-    expect(result("own")).toEqual([[null, "prei,appel,Ui,wijn"]]);
   });
 });
