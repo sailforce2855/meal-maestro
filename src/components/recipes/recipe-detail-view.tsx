@@ -129,10 +129,6 @@ export function RecipeDetailView({
   onNavigateBack,
   additionalActionButtons,
 }: RecipeDetailViewProps) {
-  const processedInstructions = useMemo(
-    () => processInstructions(recipe.description),
-    [recipe.description]
-  );
   const nutrition = displayRecipe.nutrition ?? recipe.nutrition ?? null;
   const showFetchButton = Boolean(tNutrition && onFetchNutrition);
   const fetchLabel = tNutrition
@@ -207,33 +203,30 @@ export function RecipeDetailView({
   const hasUtensils = utensils.length > 0;
 
   const renderInstructionsContent = (instructions: string) => {
-    const processed = processInstructions(instructions || "");
-
-    if (processed.isStepFormat && processed.steps.length > 1) {
-      return (
-        <div className="space-y-5">
-          {processed.steps.map((step, index) => (
-            <div key={index} className="flex items-center gap-4">
-              <div className="flex-shrink-0 w-9 h-9 bg-card border-2 border-primary text-primary rounded-full flex items-center justify-center font-bold text-sm shadow-sm">
-                {index + 1}
-              </div>
-              <p className="leading-relaxed text-base">{step}</p>
-            </div>
-          ))}
-        </div>
-      );
-    }
+    const { steps, descriptiveText = [] } = processInstructions(instructions);
 
     return (
-      <div className="prose prose-sm max-w-none mb-5">
-        {processed.steps
-          .map((paragraph) => paragraph.trim())
-          .filter((paragraph) => paragraph.length > 0)
-          .map((paragraph, index) => (
-            <p key={index} className="leading-relaxed text-base">
-              {paragraph}
-            </p>
-          ))}
+      <div className="space-y-5">
+        {steps.map((step, index) => (
+          <div key={index} className="flex items-center gap-4">
+            <div className="flex-shrink-0 w-9 h-9 bg-card border-2 border-primary text-primary rounded-full flex items-center justify-center font-bold text-sm shadow-sm">
+              {index + 1}
+            </div>
+            <p className="leading-relaxed text-base">{step}</p>
+          </div>
+        ))}
+        {descriptiveText.length > 0 && (
+          <div className="bg-muted/50 border rounded-lg p-4 space-y-3">
+            {descriptiveText.map((paragraph, index) => (
+              <p
+                key={index}
+                className="text-sm text-muted-foreground leading-relaxed"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     );
   };
@@ -729,24 +722,7 @@ export function RecipeDetailView({
                   ))}
                 </div>
               ) : (
-                <>
-                  {renderInstructionsContent(recipe.description)}
-
-                  {processedInstructions.descriptiveText && (
-                    <div className="bg-muted/50 border rounded-lg p-4 space-y-3">
-                      {processedInstructions.descriptiveText.map(
-                        (paragraph, index) => (
-                          <p
-                            key={index}
-                            className="text-sm text-muted-foreground leading-relaxed"
-                          >
-                            {paragraph}
-                          </p>
-                        )
-                      )}
-                    </div>
-                  )}
-                </>
+                renderInstructionsContent(recipe.description || "")
               )}
             </div>
           </div>

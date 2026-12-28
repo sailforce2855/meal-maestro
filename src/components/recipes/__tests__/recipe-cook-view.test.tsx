@@ -56,6 +56,11 @@ describe("RecipeCookView", () => {
     expect(screen.queryByLabelText(/cookView.(next|previous)/)).toBeNull();
   });
 
+  it("also numbers the only step of a section", () => {
+    view({ ...recipe, sections: [{ ...recipe.sections![0], instructions: "1. Meng" }] });
+    expect(screen.getByRole("button", { name: /Meng/ })).toHaveTextContent("1Meng");
+  });
+
   it("keeps ticks when the page is opened again, until they are cleared", () => {
     const first = view();
     const step = () => screen.getByRole("button", { name: /Meng Deeg/ });

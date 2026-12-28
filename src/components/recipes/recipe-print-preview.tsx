@@ -120,18 +120,13 @@ function buildColumns(
     const { steps, descriptiveText = [] } = processInstructions(
       section.instructions || ""
     );
-    const numbered = steps.length > 1;
     addSection(instructions, section.title || t("instructions"), [
-      ...steps.map((step, index) =>
-        numbered ? (
-          <div key={`step-${index}`} className={styles.step}>
-            <span className={styles.strong}>{index + 1}.</span>
-            <span>{step}</span>
-          </div>
-        ) : (
-          step
-        )
-      ),
+      ...steps.map((step, index) => (
+        <div key={`step-${index}`} className={styles.step}>
+          <span className={styles.strong}>{index + 1}.</span>
+          <span>{step}</span>
+        </div>
+      )),
       ...descriptiveText,
     ]);
   }

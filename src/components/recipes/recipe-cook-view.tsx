@@ -116,7 +116,7 @@ function Steps({ section, sectionIndex, done, onToggle }: TickListProps) {
                 {isDone ? (
                   <Check className="size-5" aria-hidden="true" />
                 ) : (
-                  section.steps.length > 1 && index + 1
+                  index + 1
                 )}
               </span>
               <span className="min-w-0 pt-1 wrap-anywhere">{step}</span>
