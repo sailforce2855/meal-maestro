@@ -18,7 +18,7 @@ export interface ShoppingIngredient {
   unit: string | null;
   /** On the list: what to look for in the store. */
   notes?: string | null;
-  /** The same for an ingredient of a recipe; missing in recipes from before that field. */
+  /** The same for an ingredient of a recipe. */
   purchase?: string;
 }
 
@@ -33,29 +33,23 @@ export function getProductKey(name: string): string {
 
 /**
  * What to buy instead of how to prepare it: only the remark for the store stays,
- * and the weight of products sold by the piece becomes a count. In recipes from
- * before that remark had its own field, every remark stays, so none gets lost.
+ * and the weight of products sold by the piece becomes a count.
  */
 export function toShoppingIngredient<T extends ShoppingIngredient>(item: T): T {
-  const { name, remark } = splitRemark(item.name);
   return {
     ...item,
     ...weightToPieces(item),
-    name,
-    notes: item.purchase?.trim() ?? joinNotes(remark, item.notes),
+    name: splitRemark(item.name).name,
+    notes: item.purchase?.trim() ?? "",
   };
 }
 
 /** "bloem" and "bloem, glutenvrij" are different purchases. */
 function isSamePurchase(a: ShoppingIngredient, b: ShoppingIngredient) {
-  if (a.purchase === undefined || b.purchase === undefined) return true;
-  return a.purchase.trim().toLowerCase() === b.purchase.trim().toLowerCase();
-}
-
-function joinNotes(...notes: (string | null | undefined)[]): string {
-  return [...new Set(notes.map((note) => note?.trim()))]
-    .filter(Boolean)
-    .join(", ");
+  const [first, second] = [a, b].map(({ purchase }) =>
+    (purchase ?? "").trim().toLowerCase()
+  );
+  return first === second;
 }
 
 /** "225 g uien" becomes 2.25 pieces; anything else keeps its amount and unit. */
@@ -114,7 +108,6 @@ export function mergeInto<T extends ShoppingIngredient>(
   const { item, amount, unit } = merge;
   item.amount = amount;
   item.unit = unit;
-  item.notes = joinNotes(item.notes, extra.notes);
   return item;
 }
 

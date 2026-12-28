@@ -16,7 +16,6 @@ export interface AddFromRecipeIngredient {
   name: string;
   amount: number | null;
   unit: string | null;
-  notes?: string;
   purchase?: string;
 }
 

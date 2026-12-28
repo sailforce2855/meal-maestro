@@ -33,11 +33,6 @@ describe("merging", () => {
     expect(show(item("limoen (sap)", 1, "st"), item("limoen", 1, "st"))).toEqual(["2 st limoenen"]);
   });
 
-  it("moves remarks to the notes", () => {
-    expect(combine(item("ui (gesnipperd)", 1), item("ui", 1, null, "in ringen"))[0])
-      .toMatchObject({ name: "ui", notes: "gesnipperd, in ringen" });
-  });
-
   it("only keeps what matters in the store, and never adds up different purchases", () => {
     const flour = (amount: number, purchase?: string) => ({
       ...item("bloem", amount, "g", "gezeefd"),
@@ -48,8 +43,7 @@ describe("merging", () => {
       [120, expect.stringMatching(/^glutenvrij/i)],
       [55, ""],
     ]);
-    // Recipes from before the field: nothing gets lost
-    expect(combine(flour(10))[0].notes).toBe("gezeefd");
+    expect(combine(flour(10))[0].notes).toBe("");
   });
 
   it("counts products you buy by the piece, also when a recipe weighs them", () => {

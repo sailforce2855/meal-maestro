@@ -59,14 +59,22 @@ describe("combineMenuIngredients", () => {
     ]);
   });
 
-  it("uses the sections of a recipe and joins different notes", () => {
+  it("uses the sections of a recipe and drops the preparation", () => {
     const cake = dish("Cake", 8, [item("oud", 1, null)], [
       [item("suiker", 80, "g", "fijn")],
       [item("suiker", 40, "g", "bruin")],
     ]);
     const [sugar, ...rest] = combineMenuIngredients([cake], 4);
     expect(rest).toEqual([]);
-    expect(sugar).toMatchObject({ amount: 60, unit: "g", notes: "fijn, bruin", dishes: ["Cake"] });
+    expect(sugar).toMatchObject({ amount: 60, unit: "g", notes: "", dishes: ["Cake"] });
+  });
+
+  it("keeps different purchases apart", () => {
+    const flour = item("bloem", 80, "g");
+    const cake = dish("Cake", 4, [flour, { ...flour, purchase: "glutenvrij" }]);
+    expect(
+      combineMenuIngredients([cake, cake], 4).map(({ amount, notes }) => [amount, notes]),
+    ).toEqual([[160, ""], [160, "glutenvrij"]]);
   });
 
   it("leaves the recipes unchanged", () => {

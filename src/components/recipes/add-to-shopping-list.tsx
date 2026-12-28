@@ -39,7 +39,6 @@ export function useAddToShoppingList(recipeId: string | null, ingredients: Recip
         name: i.name,
         amount: i.amount,
         unit: i.unit,
-        notes: i.notes,
         purchase: i.purchase,
       }));
 

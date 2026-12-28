@@ -11,7 +11,6 @@ const AddFromRecipeSchema = z.object({
         name: z.string().min(1, "Ingredient name is required"),
         amount: z.number().nullable().optional(),
         unit: z.string().nullable().optional(),
-        notes: z.string().nullable().optional(),
         purchase: z.string().optional(),
       }),
     )
@@ -47,7 +46,6 @@ export async function POST(request: NextRequest) {
         name: ing.name,
         amount: ing.amount ?? null,
         unit: ing.unit ?? null,
-        notes: ing.notes ?? undefined,
         purchase: ing.purchase,
       })),
     );
