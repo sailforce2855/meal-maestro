@@ -30,7 +30,7 @@ describe("merging", () => {
   it("adds up singular and plural, whatever the remark says", () => {
     expect(show(item("ui (gesnipperd)", 1), item("uien", 2, "st", "in ringen"))).toEqual(["3 st uien"]);
     expect(show(item("Ei", 1, "st"), item("eieren", 0.5, "st"))).toEqual(["2 st eieren"]);
-    expect(show(item("limoen (sap)", 1, "st"), item("limoen", 1, "st"))).toEqual(["2 st limoen"]);
+    expect(show(item("limoen (sap)", 1, "st"), item("limoen", 1, "st"))).toEqual(["2 st limoenen"]);
   });
 
   it("moves remarks to the notes", () => {
@@ -38,9 +38,13 @@ describe("merging", () => {
       .toMatchObject({ name: "ui", notes: "gesnipperd, in ringen" });
   });
 
-  it("converts the weight of onions and eggs only when needed", () => {
+  it("counts products you buy by the piece, also when a recipe weighs them", () => {
+    expect(show(item("eieren", 180, "g"))).toEqual(["4 st eieren"]);
+    expect(show(item("citroen", 10, "g"), item("citroenen", 1, "st"))).toEqual(["2 st citroenen"]);
+    expect(show(item("rijpe mango's", 0.05, "kg"))).toEqual(["1 st rijpe mango"]);
+    expect(show(item("citroensap", 90, "ml"))).toEqual(["90 ml citroensap"]);
     expect(show(item("ui", 1.5, "st"), item("uien", 225, "g"))).toEqual(["4 st uien"]);
-    expect(show(item("uien", 225, "g"), item("ui", 75, "g"))).toEqual(["300 g uien"]);
+    expect(show(item("uien", 225, "g"), item("ui", 75, "g"))).toEqual(["3 st uien"]);
     expect(show(item("wortel", 1, "st"), item("wortel", 100, "g"))).toHaveLength(2);
   });
 

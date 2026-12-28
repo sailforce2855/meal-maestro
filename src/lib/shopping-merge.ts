@@ -28,10 +28,18 @@ function getProductKey(name: string): string {
   return base.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-/** Remarks do not matter for shopping, so they move from the name to the notes. */
+/**
+ * What to buy instead of how to prepare it: remarks move from the name to the
+ * notes, and the weight of products sold by the piece becomes a count.
+ */
 export function toShoppingIngredient<T extends ShoppingIngredient>(item: T): T {
   const { name, remark } = splitRemark(item.name);
-  return { ...item, name, notes: joinNotes(remark, item.notes) };
+  return {
+    ...item,
+    ...weightToPieces(item),
+    name,
+    notes: joinNotes(remark, item.notes),
+  };
 }
 
 function joinNotes(...notes: (string | null | undefined)[]): string {
@@ -40,16 +48,19 @@ function joinNotes(...notes: (string | null | undefined)[]): string {
     .join(", ");
 }
 
-/** Pieces in a weight of onions or eggs, or null when it is not a weight. */
-function toPieces({ name, amount, unit }: ShoppingIngredient): number | null {
-  if (amount === null) return null;
-  if (isPieceUnit(unit)) return amount;
-  const grams = unit === "g" ? amount : unit === "kg" ? amount * 1000 : null;
+/** "225 g uien" becomes 2.25 pieces; anything else keeps its amount and unit. */
+function weightToPieces({ name, amount, unit }: ShoppingIngredient) {
   const gramsPerPiece = findCountedName(name)?.gramsPerPiece;
-  return grams === null || !gramsPerPiece ? null : grams / gramsPerPiece;
+  if (amount === null || !gramsPerPiece || (unit !== "g" && unit !== "kg")) {
+    return { amount, unit };
+  }
+  const grams = unit === "kg" ? amount * 1000 : amount;
+  return { amount: grams / gramsPerPiece, unit: PIECE_UNIT };
 }
 
-function addAmounts(a: ShoppingIngredient, b: ShoppingIngredient) {
+function addAmounts(first: ShoppingIngredient, second: ShoppingIngredient) {
+  const a = weightToPieces(first);
+  const b = weightToPieces(second);
   // One spelling for "clove" and "cloves"
   const unitA = pluralizeUnit(a.unit, 1);
   const unitB = pluralizeUnit(b.unit, 1);
@@ -61,13 +72,11 @@ function addAmounts(a: ShoppingIngredient, b: ShoppingIngredient) {
   if (unitA && unitB && areUnitsCompatible(unitA, unitB)) {
     return mergeAmounts(a.amount, unitA, b.amount, unitB);
   }
-  if (!isPieceUnit(unitA) && !isPieceUnit(unitB)) return null;
-
-  const piecesA = toPieces(a);
-  const piecesB = toPieces(b);
-  return piecesA === null || piecesB === null
-    ? null
-    : { amount: piecesA + piecesB, unit: unitA || unitB ? PIECE_UNIT : null };
+  if (!isPieceUnit(unitA) || !isPieceUnit(unitB)) return null;
+  return {
+    amount: a.amount + b.amount,
+    unit: unitA || unitB ? PIECE_UNIT : null,
+  };
 }
 
 /** The item that `extra` can be added to, with the new total, or null. */
@@ -114,13 +123,15 @@ export function getShoppingDisplay(
   item: ShoppingIngredient,
   tUnits: (key: string) => string
 ) {
+  // Also converts items that were added as a weight before
+  const exact = weightToPieces(item);
   const { amount, unit } =
-    item.amount === null
-      ? { amount: null, unit: item.unit }
-      : roundUpForShopping(item.amount, item.unit);
+    exact.amount === null
+      ? exact
+      : roundUpForShopping(exact.amount, exact.unit);
   return {
     amount: getAmountLabel(amount, unit, tUnits),
-    name: getCountedName(item.name, amount, unit) ?? item.name,
+    name: getCountedName(item.name, amount, unit, true) ?? item.name,
     notes: item.notes ?? "",
   };
 }

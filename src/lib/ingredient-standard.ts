@@ -23,10 +23,28 @@ const DEFAULT_UNITS: [RegExp, string][] = [
   [/^(bacon|pancetta|ontbijtspek)$/i, "plakje"],
 ];
 
-/** The only names that follow the amount: "1 ui", "2 uien". */
+/**
+ * Products you buy by the piece, with an average weight. On the shopping list
+ * they are always counted; in recipes only "ui" and "ei" follow the amount.
+ */
 const COUNTED_NAMES = [
-  { singular: "ui", plural: "uien", gramsPerPiece: 100 },
-  { singular: "ei", plural: "eieren", gramsPerPiece: 50 },
+  { singular: "ui", plural: "uien", gramsPerPiece: 100, inRecipes: true },
+  { singular: "ei", plural: "eieren", gramsPerPiece: 50, inRecipes: true },
+  { singular: "appel", plural: "appels", gramsPerPiece: 150 },
+  { singular: "aubergine", plural: "aubergines", gramsPerPiece: 300 },
+  { singular: "avocado", plural: "avocado's", gramsPerPiece: 200 },
+  { singular: "banaan", plural: "bananen", gramsPerPiece: 120 },
+  { singular: "citroen", plural: "citroenen", gramsPerPiece: 100 },
+  { singular: "courgette", plural: "courgettes", gramsPerPiece: 300 },
+  { singular: "kiwi", plural: "kiwi's", gramsPerPiece: 75 },
+  { singular: "komkommer", plural: "komkommers", gramsPerPiece: 400 },
+  { singular: "limoen", plural: "limoenen", gramsPerPiece: 70 },
+  { singular: "mango", plural: "mango's", gramsPerPiece: 300 },
+  { singular: "paprika", plural: "paprika's", gramsPerPiece: 150 },
+  { singular: "peer", plural: "peren", gramsPerPiece: 150 },
+  { singular: "sinaasappel", plural: "sinaasappels", gramsPerPiece: 200 },
+  { singular: "sjalot", plural: "sjalotten", gramsPerPiece: 30 },
+  { singular: "tomaat", plural: "tomaten", gramsPerPiece: 100 },
 ];
 
 export function isPieceUnit(unit: string | null | undefined): boolean {
@@ -41,7 +59,7 @@ export function splitRemark(name: string): { name: string; remark: string } {
     : { name: name.trim(), remark: "" };
 }
 
-/** Finds "ui(en)" or "ei(eren)" as the last word of a name: "rode uien". */
+/** Finds a counted product as the last word of a name: "rode uien". */
 export function findCountedName(name: string) {
   const { name: base } = splitRemark(name);
   const [, prefix, word] = base.match(/^(.*\s)?(\S+)$/) ?? [];
@@ -57,10 +75,11 @@ export function findCountedName(name: string) {
 export function getCountedName(
   name: string,
   amount: number | null,
-  unit: string | null
+  unit: string | null,
+  forShopping = false
 ): string | null {
   const counted = findCountedName(name);
-  if (!counted) return null;
+  if (!counted || !(forShopping || counted.inRecipes)) return null;
   if (amount === null) return name;
 
   const { prefix, rest, singular, plural } = counted;
