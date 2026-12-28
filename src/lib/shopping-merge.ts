@@ -20,7 +20,7 @@ export interface ShoppingIngredient {
 }
 
 /** Equal for names that are the same product: "Uien (in ringen)" and "ui". */
-function getProductKey(name: string): string {
+export function getProductKey(name: string): string {
   const counted = findCountedName(name);
   const base = counted
     ? counted.prefix + counted.singular

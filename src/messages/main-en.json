@@ -1036,7 +1036,38 @@
     "itemsAdded": "{count} items added to shopping list",
     "itemsMerged": "{merged} merged with existing items",
     "addFailed": "Failed to add items to shopping list",
-    "viewList": "View list"
+    "viewList": "View list",
+    "sortLabel": "Sort by",
+    "categoryOf": "Category of {name}",
+    "categoryFailed": "Failed to save the category",
+    "sort": {
+      "category": "Category",
+      "name": "Alphabetical",
+      "own": "Own order"
+    },
+    "categories": {
+      "vegetables": "Vegetables, potatoes",
+      "fruit": "Fruit, fresh juices",
+      "meat": "Meat",
+      "fish": "Fish",
+      "coldCuts": "Cold cuts",
+      "cheese": "Cheese",
+      "dairy": "Dairy, eggs",
+      "bakery": "Bakery",
+      "glutenFree": "Gluten free",
+      "snacks": "Snacks, chips",
+      "pasta": "Pasta, rice, world food",
+      "asian": "Asian",
+      "soups": "Soups, sauces, herbs, oil",
+      "sweets": "Biscuits, sweets, chocolate",
+      "breakfast": "Breakfast, spreads",
+      "bars": "Snack bars",
+      "frozen": "Frozen",
+      "coffee": "Coffee, tea",
+      "softDrinks": "Soft drinks, juices, water",
+      "alcohol": "Beer, wine, aperitifs",
+      "other": "Other"
+    }
   },
   "menus": {
     "title": "Menus",

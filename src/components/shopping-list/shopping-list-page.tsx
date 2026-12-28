@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ShoppingCart, ChevronDown, ChevronRight } from "lucide-react";
 import {
   DndContext,
@@ -23,6 +23,11 @@ import { toast } from "sonner";
 import { ShoppingListItemRow } from "@/components/shopping-list/shopping-list-item";
 import { AddItemBar } from "@/components/shopping-list/add-item-bar";
 import { ClearActions } from "@/components/shopping-list/clear-actions";
+import { SortControl } from "@/components/shopping-list/sort-control";
+import {
+  useCategoryChoicesQuery,
+  useSetCategoryMutation,
+} from "@/lib/hooks/use-category-choices";
 import {
   useShoppingListQuery,
   useAddFreeformItemMutation,
@@ -32,6 +37,12 @@ import {
   useClearCheckedMutation,
   useClearAllMutation,
 } from "@/lib/hooks/use-shopping-list-query";
+import {
+  getShoppingCategory,
+  type ShoppingCategory,
+} from "@/lib/shopping-category";
+import type { ShoppingListItem } from "@/lib/shopping-list-types";
+import { groupShoppingItems, shoppingSortStore } from "@/lib/shopping-sort";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -43,6 +54,13 @@ export function ShoppingListPage() {
   const reorderItems = useReorderItemsMutation();
   const clearChecked = useClearCheckedMutation();
   const clearAll = useClearAllMutation();
+  const { data: choices } = useCategoryChoicesQuery();
+  const setCategory = useSetCategoryMutation();
+  const sort = useSyncExternalStore(
+    shoppingSortStore.subscribe,
+    shoppingSortStore.get,
+    shoppingSortStore.getServer
+  );
 
   const t = useTranslations("shoppingList");
   const [checkedSectionOpen, setCheckedSectionOpen] = useState(true);
@@ -59,13 +77,20 @@ export function ShoppingListPage() {
     })
   );
 
-  const { uncheckedItems, checkedItems } = useMemo(() => {
-    const sorted = [...items].sort((a, b) => a.sort_order - b.sort_order);
+  const { groups, uncheckedItems, checkedItems } = useMemo(() => {
+    const flat = (checked: boolean) =>
+      groupShoppingItems(
+        items.filter((item) => item.checked === checked),
+        sort,
+        choices
+      );
+    const groups = flat(false);
     return {
-      uncheckedItems: sorted.filter((item) => !item.checked),
-      checkedItems: sorted.filter((item) => item.checked),
+      groups,
+      uncheckedItems: groups.flatMap((group) => group.items),
+      checkedItems: flat(true).flatMap((group) => group.items),
     };
-  }, [items]);
+  }, [items, sort, choices]);
 
   const uncheckedIds = useMemo(
     () => uncheckedItems.map((item) => item.id),
@@ -117,6 +142,13 @@ export function ShoppingListPage() {
     );
   };
 
+  const handleCategoryChange = (name: string, category: ShoppingCategory) => {
+    setCategory.mutate(
+      { name, category },
+      { onError: () => toast.error(t("categoryFailed")) }
+    );
+  };
+
   const handleDelete = (id: string) => {
     deleteItem.mutate(id, {
       onError: () => toast.error("Failed to delete item"),
@@ -146,10 +178,22 @@ export function ShoppingListPage() {
   const hasItems = items.length > 0;
   const hasChecked = checkedItems.length > 0;
 
+  const renderItem = (item: ShoppingListItem, draggable = false) => (
+    <ShoppingListItemRow
+      key={item.id}
+      item={item}
+      category={getShoppingCategory(item, choices)}
+      draggable={draggable}
+      onCategoryChange={handleCategoryChange}
+      onToggle={handleToggle}
+      onDelete={handleDelete}
+    />
+  );
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <ShoppingCart className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold text-foreground">{t("title")}</h1>
@@ -167,6 +211,12 @@ export function ShoppingListPage() {
       <div className="mb-6">
         <AddItemBar onAdd={handleAdd} disabled={isMutating} />
       </div>
+
+      {hasItems && (
+        <div className="mb-6">
+          <SortControl value={sort} onChange={shoppingSortStore.set} />
+        </div>
+      )}
 
       {/* Loading state */}
       {isLoading && (
@@ -202,14 +252,16 @@ export function ShoppingListPage() {
             items={uncheckedIds}
             strategy={verticalListSortingStrategy}
           >
-            <div className="space-y-2">
-              {uncheckedItems.map((item) => (
-                <ShoppingListItemRow
-                  key={item.id}
-                  item={item}
-                  onToggle={handleToggle}
-                  onDelete={handleDelete}
-                />
+            <div className="space-y-6">
+              {groups.map(({ category, items: groupItems }) => (
+                <section key={category ?? "all"} className="space-y-2">
+                  {category && (
+                    <h2 className="text-sm font-semibold text-foreground">
+                      {t(`categories.${category}`)}
+                    </h2>
+                  )}
+                  {groupItems.map((item) => renderItem(item, sort === "own"))}
+                </section>
               ))}
             </div>
           </SortableContext>
@@ -234,14 +286,7 @@ export function ShoppingListPage() {
 
           {checkedSectionOpen && (
             <div className="space-y-2">
-              {checkedItems.map((item) => (
-                <ShoppingListItemRow
-                  key={item.id}
-                  item={item}
-                  onToggle={handleToggle}
-                  onDelete={handleDelete}
-                />
-              ))}
+              {checkedItems.map((item) => renderItem(item))}
             </div>
           )}
         </div>

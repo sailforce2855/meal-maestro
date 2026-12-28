@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SHOPPING_CATEGORIES } from "@/lib/shopping-category";
 import { NextResponse } from "next/server";
 import {
   RecipeCategory,
@@ -224,6 +225,12 @@ export function parseBody<T>(
   }
   return { success: true, data: result.data };
 }
+
+// Shopping list
+export const CategoryChoiceBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(500),
+  category: z.enum(SHOPPING_CATEGORIES),
+});
 
 // Menus
 export const MenuBodySchema = z.object({

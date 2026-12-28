@@ -543,6 +543,19 @@ export const menus = pgTable(
   (table) => [index("idx_menus_user_id").on(table.userId)],
 );
 
+// Only products of which the user changed the automatic shopping category.
+export const productCategories = pgTable(
+  "product_categories",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    productKey: text("product_key").notNull(),
+    category: text("category").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.productKey] })],
+);
+
 // ---------------------------------------------------------------------------
 // Relations
 // ---------------------------------------------------------------------------

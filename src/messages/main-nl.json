@@ -932,7 +932,38 @@
     "itemsAdded": "{count} items toegevoegd aan boodschappenlijst",
     "itemsMerged": "{merged} samengevoegd met bestaande items",
     "addFailed": "Kon items niet toevoegen aan boodschappenlijst",
-    "viewList": "Bekijk lijst"
+    "viewList": "Bekijk lijst",
+    "sortLabel": "Sorteren op",
+    "categoryOf": "Categorie van {name}",
+    "categoryFailed": "Kon de categorie niet opslaan",
+    "sort": {
+      "category": "Categorie",
+      "name": "Alfabetisch",
+      "own": "Eigen volgorde"
+    },
+    "categories": {
+      "vegetables": "Groente, aardappelen",
+      "fruit": "Fruit, verse sappen",
+      "meat": "Vlees",
+      "fish": "Vis",
+      "coldCuts": "Vleeswaren",
+      "cheese": "Kaas",
+      "dairy": "Zuivel, eieren",
+      "bakery": "Bakkerij",
+      "glutenFree": "Glutenvrij",
+      "snacks": "Borrel, chips, snacks",
+      "pasta": "Pasta, rijst, wereldkeuken",
+      "asian": "Aziatisch",
+      "soups": "Soepen, sauzen, kruiden, olie",
+      "sweets": "Koek, snoep, chocolade",
+      "breakfast": "Ontbijtgranen, beleg",
+      "bars": "Tussendoortjes",
+      "frozen": "Diepvries",
+      "coffee": "Koffie, thee",
+      "softDrinks": "Frisdrank, sappen, water",
+      "alcohol": "Bier, wijn, aperitieven",
+      "other": "Diversen"
+    }
   },
   "menus": {
     "title": "Menu's",

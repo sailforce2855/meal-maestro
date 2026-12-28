@@ -8,16 +8,24 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { getShoppingDisplay } from "@/lib/shopping-merge";
 import { cn } from "@/lib/utils";
+import { CategorySelect } from "@/components/shopping-list/category-select";
+import type { ShoppingCategory } from "@/lib/shopping-category";
 import type { ShoppingListItem } from "@/lib/shopping-list-types";
 
 interface ShoppingListItemRowProps {
   item: ShoppingListItem;
+  category: ShoppingCategory;
+  draggable?: boolean;
+  onCategoryChange: (name: string, category: ShoppingCategory) => void;
   onToggle: (id: string, checked: boolean) => void;
   onDelete: (id: string) => void;
 }
 
 export function ShoppingListItemRow({
   item,
+  category,
+  draggable = false,
+  onCategoryChange,
   onToggle,
   onDelete,
 }: ShoppingListItemRowProps) {
@@ -30,7 +38,7 @@ export function ShoppingListItemRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: item.id, disabled: !draggable });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -48,15 +56,17 @@ export function ShoppingListItemRow({
       )}
     >
       {/* Drag handle */}
-      <button
-        {...attributes}
-        {...listeners}
-        className="cursor-grab touch-none text-muted-foreground hover:text-foreground focus-visible:outline-none active:cursor-grabbing"
-        aria-label="Drag to reorder"
-        tabIndex={0}
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
+      {draggable && (
+        <button
+          {...attributes}
+          {...listeners}
+          className="cursor-grab touch-none text-muted-foreground hover:text-foreground focus-visible:outline-none active:cursor-grabbing"
+          aria-label="Drag to reorder"
+          tabIndex={0}
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      )}
 
       {/* Checkbox */}
       <Checkbox
@@ -65,26 +75,33 @@ export function ShoppingListItemRow({
         aria-label={`Mark ${item.name} as ${item.checked ? "unchecked" : "done"}`}
       />
 
-      {/* Item content */}
-      <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-        <span
-          className={cn(
-            "text-sm leading-tight",
-            item.checked && "line-through text-muted-foreground"
-          )}
-        >
-          {display.amount && (
-            <span className="text-primary font-medium mr-1">
-              {display.amount}
+      {/* Item content; the category moves below the name when space is short */}
+      <div className="flex flex-1 flex-col items-start gap-1.5 min-w-0 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-1 flex-col gap-0.5 min-w-0 max-w-full">
+          <span
+            className={cn(
+              "text-sm leading-tight",
+              item.checked && "line-through text-muted-foreground"
+            )}
+          >
+            {display.amount && (
+              <span className="text-primary font-medium mr-1">
+                {display.amount}
+              </span>
+            )}
+            <span>{display.name}</span>
+          </span>
+          {item.notes && (
+            <span className="text-xs text-muted-foreground truncate">
+              {item.notes}
             </span>
           )}
-          <span>{display.name}</span>
-        </span>
-        {item.notes && (
-          <span className="text-xs text-muted-foreground truncate">
-            {item.notes}
-          </span>
-        )}
+        </div>
+        <CategorySelect
+          itemName={item.name}
+          value={category}
+          onChange={(value) => onCategoryChange(item.name, value)}
+        />
       </div>
 
       {/* Delete button */}
