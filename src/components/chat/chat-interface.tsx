@@ -59,6 +59,7 @@ interface RequestContext {
       amount?: number | null;
       unit?: string | null;
       notes?: string;
+      purchase?: string;
     }>;
     servings?: number;
     description?: string;
@@ -94,6 +95,7 @@ interface ChatInterfaceProps {
       amount?: number | null;
       unit?: string | null;
       notes?: string;
+      purchase?: string;
     }>;
     servings?: number;
     description?: string;

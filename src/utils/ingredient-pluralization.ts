@@ -3,6 +3,7 @@ import {
   normalizeIngredientUnit,
   formatFraction,
   pluralizeUnit,
+  formatRemarks,
 } from "@/lib/recipe-utils";
 import { getCountedName } from "@/lib/ingredient-standard";
 import { getUnitLabel } from "@/lib/unit-label";
@@ -99,13 +100,13 @@ export class IngredientFormatterService {
   formatIngredient(ingredient: RecipeIngredient): string {
     // Handle null amounts (ingredients without quantities)
     if (ingredient.amount === null) {
-      const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+      const notes = formatRemarks(ingredient);
       return `${ingredient.name}${notes}`;
     }
 
     // Handle invalid numbers
     if (!Number.isFinite(ingredient.amount)) {
-      const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+      const notes = formatRemarks(ingredient);
       return `${ingredient.name}${notes}`;
     }
 
@@ -133,7 +134,7 @@ export class IngredientFormatterService {
           this.translationAdapter.translateUnit
         )}`
       : "";
-    const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+    const notes = formatRemarks(ingredient);
 
     return `${amount}${unit} ${pluralizedIngredientName}${notes}`;
   }

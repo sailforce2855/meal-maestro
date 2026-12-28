@@ -32,6 +32,7 @@ const RecipeIngredientSchema = z.object({
   amount: z.number().nullable().optional(),
   unit: z.string().nullable().optional(),
   notes: z.string().optional(),
+  purchase: z.string().optional(),
 });
 
 const RecipeSectionSchema = z.object({
@@ -146,6 +147,7 @@ export const ChatBodySchema = z.object({
                 amount: z.number().nullable().optional(),
                 unit: z.string().nullable().optional(),
                 notes: z.string().optional(),
+                purchase: z.string().optional(),
               }),
             )
             .optional(),

@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IngredientRemarkFields } from "@/components/ingredient-input/ingredient-remark-fields";
 import { UnitSelect } from "@/components/ui/unit-select";
 import { X, Grip } from "lucide-react";
 import { RecipeIngredient } from "@/types/recipe";
@@ -168,22 +169,13 @@ export function MobileIngredientItem({
           />
         </div>
 
-        {/* Row 3: Notes (if needed) */}
-        {(ingredient.notes || !disabled) && (
-          <div>
-            <Input
-              placeholder={t("notesPlaceholder")}
-              value={ingredient.notes || ""}
-              onChange={(e) =>
-                onUpdate(ingredient.id, {
-                  notes: e.target.value,
-                })
-              }
-              disabled={disabled}
-              className="h-9 text-sm"
-            />
-          </div>
-        )}
+        {/* Row 3: Purchase and preparation */}
+        <IngredientRemarkFields
+          ingredient={ingredient}
+          disabled={disabled}
+          onUpdate={onUpdate}
+          t={t}
+        />
       </div>
     </div>
   );

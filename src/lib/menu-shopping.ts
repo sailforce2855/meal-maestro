@@ -32,6 +32,7 @@ export function combineMenuIngredients(
         amount: raw.amount ?? null,
         unit: raw.unit || null,
         notes: raw.notes?.trim(),
+        purchase: raw.purchase,
         dishes: [dish.title],
       });
 

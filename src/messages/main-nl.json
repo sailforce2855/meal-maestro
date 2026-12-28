@@ -613,7 +613,10 @@
   "ingredientInput": {
     "unitPlaceholder": "Eenheid",
     "ingredientNamePlaceholder": "Ingrediënt naam",
-    "notesPlaceholder": "Notities",
+    "purchaseLabel": "Inkoop",
+    "purchasePlaceholder": "bijv. merk of maat",
+    "notesLabel": "Bereiding",
+    "notesPlaceholder": "bijv. in blokjes",
     "amountHeader": "Hoeveelheid",
     "unitHeader": "Eenheid",
     "ingredientHeader": "Ingrediënt",

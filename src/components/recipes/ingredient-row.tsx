@@ -15,9 +15,14 @@ export function IngredientRow({
   selection,
   extra,
 }: IngredientRowProps) {
-  const text = display.notes
-    ? `${display.name} (${display.notes})`
-    : display.name;
+  const text = (
+    <>
+      {display.name}
+      {display.notes && (
+        <span className="text-muted-foreground">, {display.notes}</span>
+      )}
+    </>
+  );
 
   if (!selection) {
     return (

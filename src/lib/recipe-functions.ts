@@ -163,7 +163,13 @@ export function createRecipeFormFunction(
                 },
                 notes: {
                   type: "string",
-                  description: "Additional notes (optional)",
+                  description:
+                    "How to prepare the ingredient, e.g. chopped or melted (optional). No amounts, brands or section names.",
+                },
+                purchase: {
+                  type: "string",
+                  description:
+                    "What to look for in the store, e.g. brand, size or gluten-free (optional)",
                 },
               },
               required: ["name"],
@@ -197,7 +203,13 @@ export function createRecipeFormFunction(
                       },
                       notes: {
                         type: "string",
-                        description: "Additional notes (optional)",
+                        description:
+                          "How to prepare the ingredient, e.g. chopped or melted (optional). No amounts, brands or section names.",
+                      },
+                      purchase: {
+                        type: "string",
+                        description:
+                          "What to look for in the store, e.g. brand, size or gluten-free (optional)",
                       },
                     },
                     required: ["name"],
@@ -376,6 +388,7 @@ export async function updateRecipeForm(
       amount?: number | null;
       unit?: string | null;
       notes?: string;
+      purchase?: string;
     }>;
     servings?: number;
     description?: string;
@@ -398,6 +411,7 @@ export async function updateRecipeForm(
         amount?: number | null;
         unit?: string | null;
         notes?: string;
+        purchase?: string;
       }>;
     }>;
   };
@@ -435,6 +449,7 @@ export async function updateRecipeForm(
           amount: cleanAmount ?? null,
           unit: cleanUnit ?? null,
           notes: ingredient.notes ?? "",
+          purchase: ingredient.purchase ?? "",
         };
       });
 
@@ -450,6 +465,7 @@ export async function updateRecipeForm(
         amount: number | null;
         unit: string | null;
         notes: string;
+        purchase: string;
       }[];
     };
 
@@ -476,6 +492,7 @@ export async function updateRecipeForm(
                   amount: cleanAmount ?? null,
                   unit: cleanUnit ?? null,
                   notes: ingredient.notes ?? "",
+                  purchase: ingredient.purchase ?? "",
                 };
               }) || [];
 
@@ -778,6 +795,7 @@ export async function extractRecipeFromUrl(
       amount: number | null;
       unit: string | null;
       notes: string;
+      purchase: string;
     }
 
     let processedIngredients: ScrapedIngredientPartial[] = [];
@@ -829,6 +847,7 @@ export async function extractRecipeFromUrl(
               amount: isNaN(amount) ? null : amount,
               unit: unit && unit.length > 0 ? unit.toLowerCase() : null,
               notes: "",
+              purchase: "",
             };
 
             console.log(
@@ -851,6 +870,7 @@ export async function extractRecipeFromUrl(
             amount: null,
             unit: null,
             notes: "",
+            purchase: "",
           };
 
           console.log(

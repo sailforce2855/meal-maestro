@@ -9,6 +9,7 @@ export interface AIRecipeData {
     amount?: number | null;
     unit?: string | null;
     notes?: string;
+    purchase?: string;
   }>;
   sections?: Array<{
     id?: string;
@@ -20,6 +21,7 @@ export interface AIRecipeData {
       amount?: number | null;
       unit?: string | null;
       notes?: string;
+      purchase?: string;
     }>;
   }>;
   servings?: number;
@@ -78,6 +80,7 @@ export class FormTransformerService {
           amount: ing.amount ?? null,
           unit: ing.unit ?? null,
           notes: ing.notes ?? "",
+          purchase: ing.purchase ?? "",
         }));
     }
 
@@ -97,6 +100,7 @@ export class FormTransformerService {
                 amount: ing.amount ?? null,
                 unit: ing.unit ?? null,
                 notes: ing.notes ?? "",
+                purchase: ing.purchase ?? "",
               })) || [];
 
           const hasContent =

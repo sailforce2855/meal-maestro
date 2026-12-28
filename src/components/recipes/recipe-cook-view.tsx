@@ -74,10 +74,7 @@ function Ingredients({
               <span>
                 {name}
                 {notes && (
-                  <span className="text-base text-muted-foreground">
-                    {" "}
-                    ({notes})
-                  </span>
+                  <span className="text-muted-foreground">, {notes}</span>
                 )}
               </span>
             </button>

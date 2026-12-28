@@ -38,6 +38,20 @@ describe("merging", () => {
       .toMatchObject({ name: "ui", notes: "gesnipperd, in ringen" });
   });
 
+  it("only keeps what matters in the store, and never adds up different purchases", () => {
+    const flour = (amount: number, purchase?: string) => ({
+      ...item("bloem", amount, "g", "gezeefd"),
+      purchase,
+    });
+    const list = combine(flour(100, "Glutenvrij"), flour(50, ""), flour(20, "glutenvrij "), flour(5, " "));
+    expect(list.map(({ amount, notes }) => [amount, notes])).toEqual([
+      [120, expect.stringMatching(/^glutenvrij/i)],
+      [55, ""],
+    ]);
+    // Recipes from before the field: nothing gets lost
+    expect(combine(flour(10))[0].notes).toBe("gezeefd");
+  });
+
   it("counts products you buy by the piece, also when a recipe weighs them", () => {
     expect(show(item("eieren", 180, "g"))).toEqual(["4 st eieren"]);
     expect(show(item("citroen", 10, "g"), item("citroenen", 1, "st"))).toEqual(["2 st citroenen"]);

@@ -24,6 +24,7 @@ export function useIngredientState({
       amount: null,
       unit: null,
       notes: "",
+      purchase: "",
     };
     onChange([...ingredients, newIngredient]);
   };

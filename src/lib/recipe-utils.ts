@@ -626,13 +626,22 @@ export function scaleRecipe(recipe: Recipe, newServings: number): Recipe {
   };
 }
 
+/** Everything that is noted about an ingredient, to put behind its name. */
+export function formatRemarks({
+  purchase,
+  notes,
+}: Pick<RecipeIngredient, "purchase" | "notes">): string {
+  const remarks = [purchase, notes].filter(Boolean).join(", ");
+  return remarks ? ` (${remarks})` : "";
+}
+
 export function formatIngredientDisplay(ingredient: RecipeIngredient): string {
   if (ingredient.amount === null) {
-    const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+    const notes = formatRemarks(ingredient);
     return `${ingredient.name}${notes}`;
   }
   if (isNaN(ingredient.amount) || !isFinite(ingredient.amount)) {
-    const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+    const notes = formatRemarks(ingredient);
     return `${ingredient.name}${notes}`;
   }
   const smartResult = normalizeIngredientUnit(
@@ -647,7 +656,7 @@ export function formatIngredientDisplay(ingredient: RecipeIngredient): string {
     : ingredient.unit
     ? ` ${ingredient.unit}`
     : "";
-  const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+  const notes = formatRemarks(ingredient);
   return `${amount}${unit} ${ingredient.name}${notes}`;
 }
 

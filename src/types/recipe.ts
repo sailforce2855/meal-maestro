@@ -126,7 +126,13 @@ export interface RecipeIngredient {
   name: string;
   amount: number | null;
   unit: string | null;
+  /** How to prepare it, such as "in ringen"; only matters in the recipe. */
   notes?: string;
+  /**
+   * What to look for in the store, such as a brand or size. Missing in recipes
+   * saved before this field existed: then `notes` can still contain it.
+   */
+  purchase?: string;
 }
 
 export interface RecipeNutritionValues {

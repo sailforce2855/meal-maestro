@@ -1,3 +1,4 @@
+import { formatRemarks } from "@/lib/recipe-utils";
 import {
   createChatCompletion,
   type OpenAIUsageData,
@@ -72,7 +73,7 @@ function normalizeIngredientForPrompt(
       ? ""
       : "";
   const unit = ingredient.unit ? ` ${ingredient.unit}` : "";
-  const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
+  const notes = formatRemarks(ingredient);
   return `${ingredient.name}${amount ? `: ${amount}${unit}` : ""}${notes}`;
 }
 

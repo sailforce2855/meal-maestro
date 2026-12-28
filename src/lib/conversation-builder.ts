@@ -22,6 +22,7 @@ export interface FormUpdate {
     amount?: number | null;
     unit?: string | null;
     notes?: string;
+    purchase?: string;
   }>;
   servings?: number;
   description?: string;

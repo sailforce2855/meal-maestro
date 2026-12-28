@@ -110,7 +110,7 @@ function buildColumns(
             <span className={styles.strong}>{amount}</span>
             <span>
               {name}
-              {notes && <span className={styles.notes}> ({notes})</span>}
+              {notes && <span className={styles.notes}>, {notes}</span>}
             </span>
           </div>
         );

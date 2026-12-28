@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IngredientRemarkFields } from "@/components/ingredient-input/ingredient-remark-fields";
 import { UnitSelect } from "@/components/ui/unit-select";
 import { X, Grip } from "lucide-react";
 import { RecipeIngredient } from "@/types/recipe";
@@ -116,8 +117,8 @@ export function DesktopIngredientItem({
 
         {/* Main content area */}
         <div className="flex-1 space-y-3">
-          {/* Top row: Amount and Unit inline */}
-          <div className="flex items-center gap-2">
+          {/* Top row: Amount, Unit and Name; the name wraps when it gets narrow */}
+          <div className="flex flex-wrap items-center gap-2">
             <div className="w-20">
               <Input
                 type="number"
@@ -143,11 +144,7 @@ export function DesktopIngredientItem({
                 placeholder="-"
               />
             </div>
-          </div>
-
-          {/* Bottom row: Ingredient name and Notes - responsive layout */}
-          <div className="flex flex-col lg:flex-row gap-2">
-            <div className="flex-1">
+            <div className="min-w-48 flex-1">
               <Input
                 placeholder={t("ingredientNamePlaceholder")}
                 value={ingredient.name}
@@ -160,20 +157,14 @@ export function DesktopIngredientItem({
                 className="h-9 text-sm placeholder:text-muted-foreground/60"
               />
             </div>
-            <div className="lg:w-48">
-              <Input
-                placeholder={t("notesPlaceholder")}
-                value={ingredient.notes || ""}
-                onChange={(e) =>
-                  onUpdate(ingredient.id, {
-                    notes: e.target.value,
-                  })
-                }
-                disabled={disabled}
-                className="h-9 text-sm placeholder:text-muted-foreground/60"
-              />
-            </div>
           </div>
+
+          <IngredientRemarkFields
+            ingredient={ingredient}
+            disabled={disabled}
+            onUpdate={onUpdate}
+            t={t}
+          />
         </div>
 
         {/* Right side: Delete button */}

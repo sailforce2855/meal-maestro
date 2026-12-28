@@ -279,7 +279,11 @@ export async function addFromRecipe(
     .from(shoppingListItems)
     .where(and(condition, eq(shoppingListItems.checked, false)));
 
-  const existing = existingRows.map(toSnakeCase);
+  // The note of an item on the list is what to look for in the store
+  const existing = existingRows.map((row) => ({
+    ...toSnakeCase(row),
+    purchase: row.notes ?? "",
+  }));
 
   // Determine the starting sortOrder for any new items
   const allRows = await db

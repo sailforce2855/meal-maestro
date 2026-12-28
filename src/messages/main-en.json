@@ -612,7 +612,10 @@
   "ingredientInput": {
     "unitPlaceholder": "Unit",
     "ingredientNamePlaceholder": "Ingredient name",
-    "notesPlaceholder": "Notes",
+    "purchaseLabel": "Purchase",
+    "purchasePlaceholder": "e.g. brand or size",
+    "notesLabel": "Preparation",
+    "notesPlaceholder": "e.g. diced",
     "amountHeader": "Amount",
     "unitHeader": "Unit",
     "ingredientHeader": "Ingredient",

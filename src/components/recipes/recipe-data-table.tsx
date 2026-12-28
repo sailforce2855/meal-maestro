@@ -288,7 +288,8 @@ export function RecipeDataTable({
             ? section.ingredients.some(
                 (ingredient) =>
                   matchesText(ingredient.name) ||
-                  matchesText(ingredient.notes)
+                  matchesText(ingredient.notes) ||
+                  matchesText(ingredient.purchase)
               )
             : false;
         });
@@ -299,7 +300,9 @@ export function RecipeDataTable({
         Array.isArray(recipe.ingredients) &&
         recipe.ingredients.some(
           (ingredient) =>
-            matchesText(ingredient.name) || matchesText(ingredient.notes)
+            matchesText(ingredient.name) ||
+            matchesText(ingredient.notes) ||
+            matchesText(ingredient.purchase)
         )
       ) {
         return true;

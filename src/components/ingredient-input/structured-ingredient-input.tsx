@@ -159,7 +159,8 @@ export const StructuredIngredientInput = memo(
           prev.name === next.name &&
           prev.amount === next.amount &&
           prev.unit === next.unit &&
-          prev.notes === next.notes
+          prev.notes === next.notes &&
+          prev.purchase === next.purchase
         );
       });
 

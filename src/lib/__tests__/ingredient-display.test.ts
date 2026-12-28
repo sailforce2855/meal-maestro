@@ -27,6 +27,13 @@ describe("getIngredientDisplay", () => {
     expect(display(2, "blaadjes").amount).toBe("2 blaadjes");
   });
 
+  it("puts the purchase behind the name and leaves the preparation apart", () => {
+    const ingredient = { id: "1", name: "bloem", amount: null, unit: null, notes: "gezeefd" };
+    expect(
+      getIngredientDisplay({ ...ingredient, purchase: "Schar C" }, formatter, tUnits)
+    ).toMatchObject({ name: "bloem Schar C", notes: "gezeefd" });
+  });
+
   it("supports ingredients without an amount", () => {
     expect(display(null, null, "naar smaak")).toEqual({
       amount: "",

@@ -6,7 +6,9 @@ import { getAmountLabel } from "@/lib/unit-label";
 
 export interface IngredientDisplay {
   amount: string;
+  /** Includes what to look for in the store. */
   name: string;
+  /** How to prepare it. */
   notes: string;
 }
 
@@ -50,5 +52,9 @@ export function getIngredientDisplay(
     amount = getAmountLabel(null, ingredient.unit, tUnits);
   }
 
-  return { amount, name, notes: ingredient.notes ?? "" };
+  return {
+    amount,
+    name: [name, ingredient.purchase?.trim()].filter(Boolean).join(" "),
+    notes: ingredient.notes ?? "",
+  };
 }

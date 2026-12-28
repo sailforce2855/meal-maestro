@@ -16,7 +16,10 @@ export interface ShoppingIngredient {
   name: string;
   amount: number | null;
   unit: string | null;
+  /** On the list: what to look for in the store. */
   notes?: string | null;
+  /** The same for an ingredient of a recipe; missing in recipes from before that field. */
+  purchase?: string;
 }
 
 /** Equal for names that are the same product: "Uien (in ringen)" and "ui". */
@@ -29,8 +32,9 @@ export function getProductKey(name: string): string {
 }
 
 /**
- * What to buy instead of how to prepare it: remarks move from the name to the
- * notes, and the weight of products sold by the piece becomes a count.
+ * What to buy instead of how to prepare it: only the remark for the store stays,
+ * and the weight of products sold by the piece becomes a count. In recipes from
+ * before that remark had its own field, every remark stays, so none gets lost.
  */
 export function toShoppingIngredient<T extends ShoppingIngredient>(item: T): T {
   const { name, remark } = splitRemark(item.name);
@@ -38,8 +42,14 @@ export function toShoppingIngredient<T extends ShoppingIngredient>(item: T): T {
     ...item,
     ...weightToPieces(item),
     name,
-    notes: joinNotes(remark, item.notes),
+    notes: item.purchase?.trim() ?? joinNotes(remark, item.notes),
   };
+}
+
+/** "bloem" and "bloem, glutenvrij" are different purchases. */
+function isSamePurchase(a: ShoppingIngredient, b: ShoppingIngredient) {
+  if (a.purchase === undefined || b.purchase === undefined) return true;
+  return a.purchase.trim().toLowerCase() === b.purchase.trim().toLowerCase();
 }
 
 function joinNotes(...notes: (string | null | undefined)[]): string {
@@ -87,6 +97,7 @@ export function findMerge<T extends ShoppingIngredient>(
   const key = getProductKey(extra.name);
   for (const item of items) {
     if (getProductKey(item.name) !== key) continue;
+    if (!isSamePurchase(item, extra)) continue;
     const total = addAmounts(item, extra);
     if (total) return { item, ...total };
   }

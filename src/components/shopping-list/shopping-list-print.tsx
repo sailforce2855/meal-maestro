@@ -42,13 +42,14 @@ export function ShoppingListPrint({ title, groups }: ShoppingListPrintProps) {
                 </div>
               ))}
             {items.map(({ item }) => {
-              const { amount, name } = getShoppingDisplay(item, tUnits);
+              const { amount, name, notes } = getShoppingDisplay(item, tUnits);
               return (
                 <div key={item.id} className={styles.item}>
                   <span className={styles.box} />
                   <span>
                     {amount && <span className={styles.amount}>{amount}</span>}
                     {name}
+                    {notes && `, ${notes}`}
                   </span>
                 </div>
               );
