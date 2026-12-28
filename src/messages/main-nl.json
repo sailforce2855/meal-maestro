@@ -627,12 +627,14 @@
     "l": "l",
     "tbsp": "el",
     "tsp": "tl",
-    "clove": "teen",
+    "clove": "teentje",
     "cloves": "teentjes",
-    "cup": "cup",
-    "fl oz": "fl oz",
-    "oz": "oz",
-    "lb": "pond"
+    "cup": "kop",
+    "cups": "koppen",
+    "fl oz": "vloeibare ounce",
+    "oz": "ounce",
+    "lb": "Engels pond",
+    "lbs": "Engelse pond"
   },
   "unitSelect": {
     "custom": "eigen",

@@ -568,7 +568,7 @@ export function pluralizeUnit(
     oz: "oz",
     lb: "lbs",
   };
-  if (amount === 1) {
+  if (amount <= 1) {
     const singularForm = Object.keys(singularToPlural).find(
       (key) => singularToPlural[key] === unit
     );
@@ -674,6 +674,7 @@ const UNIT_FAMILIES: readonly (readonly string[])[] = [
   ["oz", "lb"], // weight imperial
   ["ml", "l"], // volume metric
   ["tsp", "tbsp", "cup", "fl oz"], // volume imperial
+  ["clove", "cloves"], // scaled recipes use the plural
 ] as const;
 
 /**
@@ -708,6 +709,9 @@ const TO_BASE: Record<string, number> = {
   tbsp: 3,
   cup: 48,
   "fl oz": 6,
+  // count (base: clove)
+  clove: 1,
+  cloves: 1,
 };
 
 /** Smart conversion for tsp-family: tsp → tbsp → cup.
@@ -761,7 +765,7 @@ export function mergeAmounts(
     return smartTspConversion(totalInBase);
   }
 
-  return { amount: amountA + amountB, unit: unitA };
+  return { amount: amountA + amountB, unit: "clove" };
 }
 
 // ---- Ingredient string parser ----

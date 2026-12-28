@@ -4,6 +4,7 @@ import {
   formatFraction,
   pluralizeUnit,
 } from "@/lib/recipe-utils";
+import { getUnitLabel } from "@/lib/unit-label";
 
 // Translation adapter interfaces
 export interface UnitTranslator {
@@ -127,10 +128,10 @@ export class IngredientFormatterService {
     // Build final display string
     const amount = formatFraction(finalAmount);
     const unit = pluralizedUnit
-      ? ` ${
-          this.translationAdapter.translateUnit(pluralizedUnit) ||
-          pluralizedUnit
-        }`
+      ? ` ${getUnitLabel(
+          pluralizedUnit,
+          this.translationAdapter.translateUnit
+        )}`
       : "";
     const notes = ingredient.notes ? ` (${ingredient.notes})` : "";
 

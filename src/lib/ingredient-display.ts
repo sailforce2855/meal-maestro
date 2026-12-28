@@ -1,21 +1,7 @@
 import type { RecipeIngredient } from "@/types/recipe";
 import type { IngredientFormatterService } from "@/utils/ingredient-pluralization";
-import {
-  formatFraction,
-  normalizeIngredientUnit,
-  pluralizeUnit,
-} from "@/lib/recipe-utils";
-
-const TRANSLATED_UNITS = [
-  "g",
-  "kg",
-  "ml",
-  "l",
-  "tbsp",
-  "tsp",
-  "clove",
-  "cloves",
-];
+import { normalizeIngredientUnit } from "@/lib/recipe-utils";
+import { getAmountLabel } from "@/lib/unit-label";
 
 export interface IngredientDisplay {
   amount: string;
@@ -41,18 +27,11 @@ export function getIngredientDisplay(
       ingredient.unit
     );
     const finalAmount = normalized?.amount ?? ingredient.amount;
-    const unit = pluralizeUnit(
+    amount = getAmountLabel(
+      finalAmount,
       normalized?.unit ?? ingredient.unit,
-      finalAmount
+      tUnits
     );
-
-    amount = formatFraction(finalAmount);
-    if (unit) {
-      const label = TRANSLATED_UNITS.includes(unit)
-        ? tUnits(unit) || unit
-        : unit;
-      amount += ` ${label}`;
-    }
 
     if (finalAmount > 1) {
       name = formatter.pluralizeIngredientName(ingredient.name);
@@ -60,7 +39,7 @@ export function getIngredientDisplay(
       name = formatter.singularizeIngredientName(ingredient.name);
     }
   } else if (ingredient.unit) {
-    amount = tUnits(ingredient.unit) || ingredient.unit;
+    amount = getAmountLabel(null, ingredient.unit, tUnits);
   }
 
   return { amount, name, notes: ingredient.notes ?? "" };

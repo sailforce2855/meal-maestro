@@ -629,9 +629,11 @@
     "clove": "clove",
     "cloves": "cloves",
     "cup": "cup",
+    "cups": "cups",
     "fl oz": "fl oz",
     "oz": "oz",
-    "lb": "lb"
+    "lb": "lb",
+    "lbs": "lbs"
   },
   "unitSelect": {
     "custom": "custom",

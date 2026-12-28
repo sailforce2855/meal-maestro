@@ -2,7 +2,7 @@ import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Select,
   SelectContent,
@@ -21,6 +21,7 @@ import {
 import { useCustomUnits } from "@/hooks/use-custom-units";
 // Standard cooking units - could be derived from translation keys in the future
 const STANDARD_COOKING_UNITS = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove", "cup", "fl oz", "oz", "lb"];
+const IMPERIAL_UNITS = ["cup", "fl oz", "oz", "lb"];
 
 interface UnitSelectProps {
   value: string | null;
@@ -39,6 +40,12 @@ export function UnitSelect({
 }: UnitSelectProps) {
   const t = useTranslations("unitSelect");
   const tUnits = useTranslations("units");
+  const locale = useLocale();
+  // Dutch recipes are metric; keep an imperial unit only when it is already in use
+  const standardUnits = STANDARD_COOKING_UNITS.filter(
+    (unit) =>
+      locale !== "nl" || unit === value || !IMPERIAL_UNITS.includes(unit)
+  );
   const [showAddDialog, setShowAddDialog] = React.useState(false);
   const [newUnitInput, setNewUnitInput] = React.useState("");
   const [isAddingUnit, setIsAddingUnit] = React.useState(false);
@@ -96,7 +103,7 @@ export function UnitSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="none">{placeholder}</SelectItem>
-          {STANDARD_COOKING_UNITS.map((unit) => (
+          {standardUnits.map((unit) => (
             <SelectItem key={unit} value={unit}>
               <span className="font-medium">{tUnits(unit) || unit}</span>
             </SelectItem>
@@ -126,7 +133,7 @@ export function UnitSelect({
           <SelectItem value="none">{placeholder}</SelectItem>
 
           {/* Standard units */}
-          {STANDARD_COOKING_UNITS.map((unit) => (
+          {standardUnits.map((unit) => (
             <SelectItem key={unit} value={unit}>
               <span className="font-medium">{tUnits(unit) || unit}</span>
             </SelectItem>
