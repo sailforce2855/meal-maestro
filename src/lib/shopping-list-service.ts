@@ -8,6 +8,7 @@ import {
   toShoppingIngredient,
   type ShoppingIngredient,
 } from "@/lib/shopping-merge";
+import { joinSources } from "@/lib/shopping-source";
 import type {
   ShoppingListItem,
   AddFromRecipeIngredient,
@@ -45,6 +46,7 @@ function toSnakeCase(row: DbRow): ShoppingListItem {
     unit: row.unit,
     notes: row.notes,
     recipe_id: row.recipeId,
+    sources: row.sources ?? null,
     checked: row.checked,
     sort_order: row.sortOrder,
     created_at: row.createdAt?.toISOString() ?? "",
@@ -312,19 +314,25 @@ export async function addFromRecipe(
     const match = findMerge(existing, ingredient);
 
     if (match) {
+      const sources = joinSources(match.item, ingredient);
       // Without amounts there is nothing to add up: it is already on the list
-      if (match.amount === null) continue;
+      const isAddedUp = match.amount !== null;
+      if (!isAddedUp && !sources) continue;
 
       await db
         .update(shoppingListItems)
-        .set({ amount: String(match.amount), unit: match.unit })
+        .set({
+          ...(isAddedUp && { amount: String(match.amount), unit: match.unit }),
+          sources,
+        })
         .where(eq(shoppingListItems.id, match.item.id));
 
       // Update local cache so subsequent ingredients see the merged state
       match.item.amount = match.amount;
       match.item.unit = match.unit;
+      match.item.sources = sources;
 
-      merged++;
+      if (isAddedUp) merged++;
       continue;
     }
 
@@ -336,6 +344,7 @@ export async function addFromRecipe(
       unit: ingredient.unit ?? null,
       notes: ingredient.notes || null,
       recipeId,
+      sources: ingredient.sources ?? null,
       checked: false,
       sortOrder: nextSort++,
     });

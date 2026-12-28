@@ -1,3 +1,5 @@
+import type { ShoppingSource } from "@/lib/shopping-source";
+
 export interface ShoppingListItem {
   id: string;
   user_id: string;
@@ -6,6 +8,8 @@ export interface ShoppingListItem {
   unit: string | null;
   notes: string | null;
   recipe_id: string | null;
+  /** The recipes it is needed for; null if it was not added from a recipe. */
+  sources: ShoppingSource[] | null;
   checked: boolean;
   sort_order: number;
   created_at: string;
@@ -17,6 +21,7 @@ export interface AddFromRecipeIngredient {
   amount: number | null;
   unit: string | null;
   purchase?: string;
+  sources?: ShoppingSource[];
 }
 
 export interface AddFromRecipeRequest {

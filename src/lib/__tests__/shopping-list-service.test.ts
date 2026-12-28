@@ -655,6 +655,43 @@ describe("addFromRecipe", () => {
     expect(db.insert).not.toHaveBeenCalled();
   });
 
+  describe("sources", () => {
+    const source = { recipe: "Cake", section: "Bodem", amount: 100, unit: "g" };
+
+    it("stores what a new item is for", async () => {
+      setupAddFromRecipe();
+      await addFromRecipe("user-a", "recipe-1", [
+        { name: "Sugar", amount: 100, unit: "g", sources: [source] },
+      ]);
+      const [rows] = (db.insert as Mock).mock.results[0].value.values.mock.calls[0];
+      expect(rows[0].sources).toEqual([source]);
+    });
+
+    it("keeps an amount of unknown origin apart", async () => {
+      setupAddFromRecipe({ existingItems: [makeItem()] });
+      await addFromRecipe("user-a", "recipe-1", [
+        { name: "Flour", amount: 100, unit: "g", sources: [source] },
+      ]);
+      const [values] = (db.update as Mock).mock.results[0].value.set.mock.calls[0];
+      expect(values).toEqual({
+        amount: "300",
+        unit: "g",
+        sources: [{ recipe: "", section: "", amount: 200, unit: "g" }, source],
+      });
+    });
+
+    it("also remembers a second recipe for an item without an amount", async () => {
+      setupAddFromRecipe({ existingItems: [makeItem({ name: "zout", amount: null, unit: null })] });
+      const result = await addFromRecipe("user-a", "recipe-1", [
+        { name: "zout", amount: null, unit: null, sources: [{ ...source, amount: null, unit: null }] },
+      ]);
+      const [values] = (db.update as Mock).mock.results[0].value.set.mock.calls[0];
+      expect(Object.keys(values)).toEqual(["sources"]);
+      expect(values.sources).toHaveLength(2);
+      expect(result.merged).toBe(0);
+    });
+  });
+
   it("merges amounts when both units are null (unit-less ingredients)", async () => {
     const existing = makeItem({ name: "Egg", amount: "2.000", unit: null, sortOrder: 0 });
     setupAddFromRecipe({

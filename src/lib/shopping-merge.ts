@@ -10,6 +10,7 @@ import {
   mergeAmounts,
   pluralizeUnit,
 } from "@/lib/recipe-utils";
+import { joinSources, type ShoppingSource } from "@/lib/shopping-source";
 import { getAmountLabel } from "@/lib/unit-label";
 
 export interface ShoppingIngredient {
@@ -20,6 +21,8 @@ export interface ShoppingIngredient {
   notes?: string | null;
   /** The same for an ingredient of a recipe. */
   purchase?: string;
+  /** The recipes it is needed for. */
+  sources?: ShoppingSource[] | null;
 }
 
 /** Equal for names that are the same product: "Uien (in ringen)" and "ui". */
@@ -106,6 +109,7 @@ export function mergeInto<T extends ShoppingIngredient>(
   const merge = findMerge(items, extra);
   if (!merge) return null;
   const { item, amount, unit } = merge;
+  item.sources = joinSources(item, extra);
   item.amount = amount;
   item.unit = unit;
   return item;

@@ -69,6 +69,7 @@ export function useAddFreeformItemMutation() {
         unit: vars.unit ?? null,
         notes: vars.notes ?? null,
         recipe_id: null,
+        sources: null,
         checked: false,
         sort_order: (previous?.length ?? 0) + 1,
         created_at: new Date().toISOString(),

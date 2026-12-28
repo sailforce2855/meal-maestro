@@ -21,6 +21,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { ShoppingCategory } from "../lib/shopping-category";
+import type { ShoppingSource } from "../lib/shopping-source";
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -503,6 +504,8 @@ export const shoppingListItems = pgTable(
     amount: decimal("amount", { precision: 8, scale: 3 }),
     unit: text("unit"),
     notes: text("notes"),
+    // Null for items that were not added from a recipe
+    sources: jsonb("sources").$type<ShoppingSource[]>(),
     recipeId: uuid("recipe_id").references(() => recipes.id, {
       onDelete: "set null",
     }),

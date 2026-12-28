@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ServingSizeSelector } from "@/components/serving-size-selector";
 import { MarkAsEatenSplitButton } from "@/components/recipes/mark-as-eaten-split-button";
 import { useAddToShoppingList } from "@/components/recipes/add-to-shopping-list";
+import { getSourcedIngredients } from "@/lib/shopping-source";
 import { IngredientRow } from "@/components/recipes/ingredient-row";
 import { ShoppingListActions } from "@/components/recipes/shopping-list-actions";
 import {
@@ -151,12 +152,10 @@ export function RecipeDetailView({
   const hasSections =
     Array.isArray(displayRecipe.sections) && displayRecipe.sections.length > 0;
 
-  const allIngredients = useMemo(() => {
-    if (hasSections && displayRecipe.sections) {
-      return displayRecipe.sections.flatMap((s) => s.ingredients);
-    }
-    return displayRecipe.ingredients;
-  }, [hasSections, displayRecipe.sections, displayRecipe.ingredients]);
+  const allIngredients = useMemo(
+    () => getSourcedIngredients(displayRecipe),
+    [displayRecipe]
+  );
 
   const shopping = useAddToShoppingList(recipe.id, allIngredients);
   const { selectionMode, selected, toggleIngredient } = shopping;

@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ItemSources } from "@/components/shopping-list/item-sources";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -35,7 +36,7 @@ interface ItemPlaceDialogProps {
   onClose: () => void;
 }
 
-/** Category and store of an item; slides in at the bottom of a phone. */
+/** What an item is for, and its category and store; slides in at the bottom of a phone. */
 export function ItemPlaceDialog({
   placed,
   stores,
@@ -50,13 +51,16 @@ export function ItemPlaceDialog({
 
   return (
     <Dialog open={!!placed} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-sm:!top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto max-sm:!top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none sm:max-w-md">
         {placed && (
           <>
             <DialogHeader className="text-left">
               <DialogTitle>{placed.item.name}</DialogTitle>
-              <DialogDescription>{t("placeDescription")}</DialogDescription>
             </DialogHeader>
+            {placed.item.sources && (
+              <ItemSources sources={placed.item.sources} />
+            )}
+            <DialogDescription>{t("placeDescription")}</DialogDescription>
             <div className="space-y-2">
               <Label htmlFor={`${id}-category`}>{t("category")}</Label>
               <Select

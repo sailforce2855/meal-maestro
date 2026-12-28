@@ -50,6 +50,13 @@
       "when": 1798466707059,
       "tag": "0006_add_stores",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798470852263,
+      "tag": "0007_add_shopping_sources",
+      "breakpoints": true
     }
   ]
 }

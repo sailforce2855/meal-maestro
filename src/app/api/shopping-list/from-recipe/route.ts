@@ -3,6 +3,13 @@ import { requireAuth } from "@/lib/auth-server";
 import { z } from "zod";
 import { addFromRecipe, ShoppingListError } from "@/lib/shopping-list-service";
 
+const SourceSchema = z.object({
+  recipe: z.string(),
+  section: z.string(),
+  amount: z.number().nullable(),
+  unit: z.string().nullable(),
+});
+
 const AddFromRecipeSchema = z.object({
   recipe_id: z.string().uuid("recipe_id must be a valid UUID").nullable(),
   ingredients: z
@@ -12,6 +19,7 @@ const AddFromRecipeSchema = z.object({
         amount: z.number().nullable().optional(),
         unit: z.string().nullable().optional(),
         purchase: z.string().optional(),
+        sources: z.array(SourceSchema).optional(),
       }),
     )
     .min(1, "At least one ingredient is required"),
@@ -47,6 +55,7 @@ export async function POST(request: NextRequest) {
         amount: ing.amount ?? null,
         unit: ing.unit ?? null,
         purchase: ing.purchase,
+        sources: ing.sources,
       })),
     );
     return NextResponse.json(result, { status: 201 });

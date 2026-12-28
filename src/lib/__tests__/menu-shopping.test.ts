@@ -77,6 +77,19 @@ describe("combineMenuIngredients", () => {
     ).toEqual([[160, ""], [160, "glutenvrij"]]);
   });
 
+  it("remembers the dish, the section and the amount of the recipe", () => {
+    const cake = dish("Cake", 4, [], [[item("ui", 150, "g")], [item("uien", 1, "st")]]);
+    cake.sections?.forEach((section, index) => (section.title = ["Vulling", "Saus"][index]));
+    const soup = dish("Soep", 2, [item("ui", 1, "st"), item("ui", 1, "st")]);
+    const [onions, ...rest] = combineMenuIngredients([cake, soup], 4);
+    expect(rest).toEqual([]);
+    expect(onions.sources).toEqual([
+      { recipe: "Cake", section: "Vulling", amount: 150, unit: "g" },
+      { recipe: "Cake", section: "Saus", amount: 1, unit: "st" },
+      { recipe: "Soep", section: "", amount: 4, unit: "st" },
+    ]);
+  });
+
   it("leaves the recipes unchanged", () => {
     const a = dish("A", 2, [item("ui", 1, null)]);
     combineMenuIngredients([a, { ...a, id: "B" }], 6);

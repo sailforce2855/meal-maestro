@@ -5,9 +5,9 @@ import { useRouter } from "@/app/i18n/routing";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useAddFromRecipeMutation } from "@/lib/hooks/use-shopping-list-query";
-import type { RecipeIngredient } from "@/types/recipe";
+import type { SourcedIngredient } from "@/lib/shopping-source";
 
-export function useAddToShoppingList(recipeId: string | null, ingredients: RecipeIngredient[]) {
+export function useAddToShoppingList(recipeId: string | null, ingredients: SourcedIngredient[]) {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const addFromRecipe = useAddFromRecipeMutation();
@@ -40,6 +40,7 @@ export function useAddToShoppingList(recipeId: string | null, ingredients: Recip
         amount: i.amount,
         unit: i.unit,
         purchase: i.purchase,
+        sources: i.sources,
       }));
 
     addFromRecipe.mutate(

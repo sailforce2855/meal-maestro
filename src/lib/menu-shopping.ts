@@ -1,16 +1,14 @@
 import { scaleRecipe } from "@/lib/recipe-utils";
 import { mergeInto, toShoppingIngredient } from "@/lib/shopping-merge";
-import type { Recipe, RecipeIngredient } from "@/types/recipe";
+import {
+  getSourcedIngredients,
+  type SourcedIngredient,
+} from "@/lib/shopping-source";
+import type { Recipe } from "@/types/recipe";
 
-export interface MenuIngredient extends RecipeIngredient {
+export interface MenuIngredient extends SourcedIngredient {
   /** Titles of the dishes that need this ingredient. */
   dishes: string[];
-}
-
-function getIngredients(recipe: Recipe): RecipeIngredient[] {
-  return recipe.sections?.length
-    ? recipe.sections.flatMap((section) => section.ingredients)
-    : recipe.ingredients;
 }
 
 /** Everything to buy for the dishes at the given servings, with equal ingredients added up. */
@@ -23,7 +21,7 @@ export function combineMenuIngredients(
   for (const dish of dishes) {
     const scaled = dish.servings > 0 ? scaleRecipe(dish, servings) : dish;
 
-    getIngredients(scaled).forEach((raw, index) => {
+    getSourcedIngredients(scaled).forEach((raw, index) => {
       const name = raw.name.trim();
       if (!name) return;
       const ingredient = toShoppingIngredient<MenuIngredient>({
@@ -32,6 +30,7 @@ export function combineMenuIngredients(
         amount: raw.amount ?? null,
         unit: raw.unit || null,
         purchase: raw.purchase,
+        sources: raw.sources,
         dishes: [dish.title],
       });
 
