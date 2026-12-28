@@ -617,6 +617,8 @@
     "purchasePlaceholder": "bijv. merk of maat",
     "notesLabel": "Bereiding",
     "notesPlaceholder": "bijv. in blokjes",
+    "amountHint": "Zet dit bij de hoeveelheid, dan rekent het mee met het aantal personen.",
+    "spoonHint": "Dit is ongeveer {amount} g of ml.",
     "amountHeader": "Hoeveelheid",
     "unitHeader": "Eenheid",
     "ingredientHeader": "Ingrediënt",

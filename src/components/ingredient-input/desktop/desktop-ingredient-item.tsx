@@ -17,7 +17,7 @@ interface DesktopIngredientItemProps {
   onUpdate: (id: string, updates: Partial<RecipeIngredient>) => void;
   onRemove: (id: string) => void;
   ingredientsLength: number;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
   getStepSizeForUnit: (unit: string | null) => number;
 }
 

@@ -19,9 +19,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCustomUnits } from "@/hooks/use-custom-units";
+import { useAuth } from "@/lib/auth-context";
 // Standard cooking units - could be derived from translation keys in the future
 const STANDARD_COOKING_UNITS = ["g", "kg", "ml", "l", "tbsp", "tsp", "clove", "st", "cup", "fl oz", "oz", "lb"];
 const IMPERIAL_UNITS = ["cup", "fl oz", "oz", "lb"];
+const SPOON_UNITS = ["tbsp", "tsp"];
 
 interface UnitSelectProps {
   value: string | null;
@@ -41,10 +43,15 @@ export function UnitSelect({
   const t = useTranslations("unitSelect");
   const tUnits = useTranslations("units");
   const locale = useLocale();
-  // Dutch recipes are metric; keep an imperial unit only when it is already in use
+  const { profile } = useAuth();
+  // Dutch recipes are metric, and precise metric has no spoons;
+  // such a unit is only kept when it is already in use
+  const hiddenUnits = [
+    ...(locale === "nl" ? IMPERIAL_UNITS : []),
+    ...(profile?.unit_system_preference === "precise-metric" ? SPOON_UNITS : []),
+  ];
   const standardUnits = STANDARD_COOKING_UNITS.filter(
-    (unit) =>
-      locale !== "nl" || unit === value || !IMPERIAL_UNITS.includes(unit)
+    (unit) => unit === value || !hiddenUnits.includes(unit)
   );
   const [showAddDialog, setShowAddDialog] = React.useState(false);
   const [newUnitInput, setNewUnitInput] = React.useState("");

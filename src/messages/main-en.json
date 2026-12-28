@@ -616,6 +616,8 @@
     "purchasePlaceholder": "e.g. brand or size",
     "notesLabel": "Preparation",
     "notesPlaceholder": "e.g. diced",
+    "amountHint": "Enter this as the amount, so it follows the number of servings.",
+    "spoonHint": "This is about {amount} g or ml.",
     "amountHeader": "Amount",
     "unitHeader": "Unit",
     "ingredientHeader": "Ingredient",

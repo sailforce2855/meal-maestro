@@ -1,5 +1,6 @@
 import { RecipeIngredient, RecipeSection } from "@/types/recipe";
 import { standardizeIngredient } from "@/lib/ingredient-standard";
+import { tidyPreparation } from "@/lib/preparation";
 import {
   MAX_NOTES_LENGTH,
   MAX_PAIRING_WINE_LENGTH,
@@ -86,11 +87,15 @@ export class RecipeValidator {
     if (typeof normalizedUnit === "string") {
       switch (normalizedUnit.toLowerCase()) {
         case "el":
+        case "eetl":
         case "eetlepel":
+        case "eetlepels":
           normalizedUnit = "tbsp";
           break;
         case "tl":
+        case "theel":
         case "theelepel":
+        case "theelepels":
           normalizedUnit = "tsp";
           break;
         case "teen":
@@ -112,6 +117,7 @@ export class RecipeValidator {
           ? null
           : ingredient.amount,
       unit: normalizedUnit,
+      ...(ingredient.notes && { notes: tidyPreparation(ingredient.notes) }),
     });
   }
 
