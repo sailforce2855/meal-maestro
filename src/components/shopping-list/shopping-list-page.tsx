@@ -22,7 +22,8 @@ import { toast } from "sonner";
 
 import { ShoppingListItemRow } from "@/components/shopping-list/shopping-list-item";
 import { AddItemBar } from "@/components/shopping-list/add-item-bar";
-import { ClearActions } from "@/components/shopping-list/clear-actions";
+import { ListActions } from "@/components/shopping-list/list-actions";
+import { ShoppingListPrint } from "@/components/shopping-list/shopping-list-print";
 import { ItemPlaceDialog } from "@/components/shopping-list/item-place-dialog";
 import { SortControl } from "@/components/shopping-list/sort-control";
 import { StoreFilter } from "@/components/shopping-list/store-filter";
@@ -48,6 +49,7 @@ import {
   type ShoppingCategory,
 } from "@/lib/shopping-category";
 import {
+  groupByStore,
   groupShoppingItems,
   reorderVisible,
   shoppingSortStore,
@@ -55,7 +57,7 @@ import {
   type PlacedItem,
 } from "@/lib/shopping-sort";
 import { getCategoryStoreId, getProductStoreId } from "@/lib/shopping-stores";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 
 export function ShoppingListPage() {
@@ -127,8 +129,9 @@ export function ShoppingListPage() {
     usedStores.length > 1 && usedStores.some(({ id }) => id === chosenStoreId)
       ? chosenStoreId
       : "";
+  const filterName = usedStores.find(({ id }) => id === filterId)?.name;
 
-  const { groups, uncheckedItems, checkedItems } = useMemo(() => {
+  const { groups, printGroups, uncheckedItems, checkedItems } = useMemo(() => {
     const visible = filterId
       ? placedItems.filter(({ storeId }) => storeId === filterId)
       : placedItems;
@@ -141,8 +144,19 @@ export function ShoppingListPage() {
         storeSettings.stores
       );
     const groups = group(false);
+    const toBuy = visible.filter(({ item }) => !item.checked);
+    const storesToBuy = new Set(toBuy.map(({ storeId }) => storeId)).size;
     return {
       groups,
+      // One store needs no store heading on paper either
+      printGroups:
+        storesToBuy > 1
+          ? groupByStore(toBuy, sort, storeSettings.stores)
+          : groupShoppingItems(
+              toBuy,
+              sort === "store" ? "category" : sort,
+              storeSettings.stores
+            ),
       uncheckedItems: groups.flatMap((g) => g.items.map(({ item }) => item)),
       checkedItems: group(true).flatMap((g) => g.items),
     };
@@ -262,11 +276,10 @@ export function ShoppingListPage() {
   const hasItems = items.length > 0;
   const hasChecked = checkedItems.length > 0;
 
-  const renderItem = ({ item, category }: PlacedItem, draggable = false) => (
+  const renderItem = ({ item }: PlacedItem, draggable = false) => (
     <ShoppingListItemRow
       key={item.id}
       item={item}
-      category={category}
       draggable={draggable}
       onEditPlace={setEditingId}
       onToggle={handleToggle}
@@ -275,137 +288,153 @@ export function ShoppingListPage() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3">
-          <ShoppingCart className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">{t("title")}</h1>
-        </div>
-        {/* These clear all stores, so not while only one is visible */}
-        {!filterId && (
-          <ClearActions
-            hasChecked={hasChecked}
-            hasItems={hasItems}
-            onClearChecked={handleClearChecked}
-            onClearAll={handleClearAll}
-            disabled={isMutating}
-          />
-        )}
-      </div>
-
-      {/* Add item bar */}
-      <div className="mb-6">
-        <AddItemBar onAdd={handleAdd} disabled={isMutating} />
-      </div>
-
-      {hasItems && (
-        <div className="mb-6 space-y-3">
-          {usedStores.length > 1 && (
-            <StoreFilter
-              stores={usedStores}
-              value={filterId}
-              onChange={storeFilterStore.set}
+    <>
+      <div className="container mx-auto px-4 py-8 max-w-2xl print:hidden">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <ShoppingCart className="h-8 w-8 text-primary" />
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+              {t("title")}
+            </h1>
+          </div>
+          {hasItems && (
+            <ListActions
+              canPrint={uncheckedItems.length > 0}
+              storeName={filterName}
+              onClearAll={handleClearAll}
+              disabled={isMutating}
             />
           )}
-          <SortControl value={sort} onChange={shoppingSortStore.set} />
         </div>
-      )}
 
-      {/* Loading state */}
-      {isLoading && (
-        <div className="space-y-2">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-12 rounded-lg border bg-muted/40 animate-pulse"
-            />
-          ))}
+        {/* Add item bar */}
+        <div className="mb-6">
+          <AddItemBar onAdd={handleAdd} disabled={isMutating} />
         </div>
-      )}
 
-      {/* Empty state */}
-      {!isLoading && !hasItems && (
-        <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
-          <ShoppingCart className="h-12 w-12 mb-4 opacity-30" />
-          <p className="text-lg font-medium">{t("emptyTitle")}</p>
-          <p className="text-sm mt-1">
-            {t("emptyDescription")}
-          </p>
-        </div>
-      )}
-
-      {/* Unchecked items — sortable */}
-      {!isLoading && uncheckedItems.length > 0 && (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={uncheckedIds}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="space-y-6">
-              {groups.map(({ heading, items: groupItems }) => {
-                const title =
-                  heading &&
-                  ("store" in heading
-                    ? heading.store.name
-                    : t(`categories.${heading.category}`));
-                const key =
-                  heading &&
-                  ("store" in heading ? heading.store.id : heading.category);
-                return (
-                  <section key={key ?? "all"} className="space-y-2">
-                    {title && (
-                      <h2 className="text-sm font-semibold text-foreground">
-                        {title}
-                      </h2>
-                    )}
-                    {groupItems.map((placed) =>
-                      renderItem(placed, sort === "own")
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      {/* Checked / Done section */}
-      {!isLoading && hasChecked && (
-        <div className={cn("mt-6", uncheckedItems.length > 0 && "mt-6")}>
-          <button
-            onClick={() => setCheckedSectionOpen((prev) => !prev)}
-            className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors mb-2 w-full text-left"
-            aria-expanded={checkedSectionOpen}
-          >
-            {checkedSectionOpen ? (
-              <ChevronDown className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
+        {hasItems && (
+          <div className="mb-6 space-y-3">
+            {usedStores.length > 1 && (
+              <StoreFilter
+                stores={usedStores}
+                value={filterId}
+                onChange={storeFilterStore.set}
+              />
             )}
-            {t("done")} ({checkedItems.length})
-          </button>
+            <SortControl value={sort} onChange={shoppingSortStore.set} />
+          </div>
+        )}
 
-          {checkedSectionOpen && (
-            <div className="space-y-2">
-              {checkedItems.map((placed) => renderItem(placed))}
+        {/* Loading state */}
+        {isLoading && (
+          <div className="space-y-2">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-12 rounded-lg border bg-muted/40 animate-pulse"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!isLoading && !hasItems && (
+          <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
+            <ShoppingCart className="h-12 w-12 mb-4 opacity-30" />
+            <p className="text-lg font-medium">{t("emptyTitle")}</p>
+            <p className="text-sm mt-1">
+              {t("emptyDescription")}
+            </p>
+          </div>
+        )}
+
+        {/* Unchecked items — sortable */}
+        {!isLoading && uncheckedItems.length > 0 && (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={uncheckedIds}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-6">
+                {groups.map(({ heading, items: groupItems }) => {
+                  const title =
+                    heading &&
+                    ("store" in heading
+                      ? heading.store.name
+                      : t(`categories.${heading.category}`));
+                  const key =
+                    heading &&
+                    ("store" in heading ? heading.store.id : heading.category);
+                  return (
+                    <section key={key ?? "all"} className="space-y-2">
+                      {title && (
+                        <h2 className="text-sm font-semibold text-foreground">
+                          {title}
+                        </h2>
+                      )}
+                      {groupItems.map((placed) =>
+                        renderItem(placed, sort === "own")
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
+
+        {/* Checked / Done section */}
+        {!isLoading && hasChecked && (
+          <div className="mt-6">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <button
+                onClick={() => setCheckedSectionOpen((prev) => !prev)}
+                className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors text-left"
+                aria-expanded={checkedSectionOpen}
+              >
+                {checkedSectionOpen ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
+                {t("done")} ({checkedItems.length})
+              </button>
+              {/* This clears all stores, so not while only one is visible */}
+              {!filterId && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearChecked}
+                  disabled={isMutating}
+                >
+                  {t("clearDone")}
+                </Button>
+              )}
             </div>
-          )}
-        </div>
-      )}
 
-      <ItemPlaceDialog
-        placed={editing}
-        stores={storeSettings.stores}
-        usualStoreId={usualStoreId}
-        onCategoryChange={handleCategoryChange}
-        onStoreChange={handleStoreChange}
-        onClose={() => setEditingId(null)}
-      />
-    </div>
+            {checkedSectionOpen && (
+              <div className="space-y-2">
+                {checkedItems.map((placed) => renderItem(placed))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <ItemPlaceDialog
+          placed={editing}
+          stores={storeSettings.stores}
+          usualStoreId={usualStoreId}
+          onCategoryChange={handleCategoryChange}
+          onStoreChange={handleStoreChange}
+          onClose={() => setEditingId(null)}
+        />
+      </div>
+      <ShoppingListPrint title={filterName ?? t("title")} groups={printGroups} />
+    </>
   );
 }

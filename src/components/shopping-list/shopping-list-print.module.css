@@ -1,0 +1,84 @@
+/* Paper colors are fixed on purpose: a print looks the same in dark mode. */
+.paper {
+  display: none;
+}
+
+@media print {
+  .paper {
+    display: block;
+    color: #111;
+    font-size: 14pt;
+    line-height: 1.3;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    margin-bottom: 5mm;
+    padding-bottom: 3mm;
+    border-bottom: 0.6mm solid #111;
+    font-size: 22pt;
+    font-weight: 700;
+  }
+
+  .title svg {
+    width: 8mm;
+    height: 8mm;
+    color: #48823f;
+    /* Heavier than on screen: thin lines fade next to the text on paper. */
+    stroke-width: 2.5;
+  }
+
+  .twoColumns {
+    columns: 2;
+    column-gap: 10mm;
+  }
+
+  .group {
+    margin-bottom: 5mm;
+  }
+
+  .category,
+  .store {
+    margin-bottom: 2mm;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  .category {
+    color: #4b5563;
+  }
+
+  .store {
+    padding: 1.2mm 3mm;
+    border-radius: 1.5mm;
+    background: #e8ebee;
+    font-size: 16pt;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 5mm 1fr;
+    gap: 3mm;
+    align-items: start;
+    padding: 1.2mm 0;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  .box {
+    width: 5mm;
+    height: 5mm;
+    margin-top: 0.6mm;
+    border: 0.4mm solid #333;
+    border-radius: 0.8mm;
+  }
+
+  .amount {
+    margin-right: 1.5mm;
+    font-weight: 700;
+  }
+}

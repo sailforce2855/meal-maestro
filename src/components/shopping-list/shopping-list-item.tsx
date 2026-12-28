@@ -2,18 +2,16 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
+import { GripVertical, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { getShoppingDisplay } from "@/lib/shopping-merge";
 import { cn } from "@/lib/utils";
-import type { ShoppingCategory } from "@/lib/shopping-category";
 import type { ShoppingListItem } from "@/lib/shopping-list-types";
 
 interface ShoppingListItemRowProps {
   item: ShoppingListItem;
-  category: ShoppingCategory;
   draggable?: boolean;
   /** Opens the panel with the category and store of this item. */
   onEditPlace: (id: string) => void;
@@ -23,7 +21,6 @@ interface ShoppingListItemRowProps {
 
 export function ShoppingListItemRow({
   item,
-  category,
   draggable = false,
   onEditPlace,
   onToggle,
@@ -76,38 +73,32 @@ export function ShoppingListItemRow({
         aria-label={`Mark ${item.name} as ${item.checked ? "unchecked" : "done"}`}
       />
 
-      {/* Item content; on a phone the category only shows in the panel */}
+      {/* Item content; opens the panel with the category and store */}
       <button
         type="button"
         data-slot="item-place"
         aria-label={t("placeOf", { name: item.name })}
         onClick={() => onEditPlace(item.id)}
-        className="flex min-w-0 flex-1 cursor-pointer items-center justify-start gap-3 text-left"
+        className="flex min-w-0 flex-1 cursor-pointer flex-col items-start justify-start gap-0.5 text-left"
       >
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-          <span
-            className={cn(
-              "text-sm leading-tight",
-              item.checked && "line-through text-muted-foreground"
-            )}
-          >
-            {display.amount && (
-              <span className="text-primary font-medium mr-1">
-                {display.amount}
-              </span>
-            )}
-            <span>{display.name}</span>
-          </span>
-          {item.notes && (
-            <span className="max-w-full truncate text-xs text-muted-foreground">
-              {item.notes}
+        <span
+          className={cn(
+            "text-sm leading-tight",
+            item.checked && "line-through text-muted-foreground"
+          )}
+        >
+          {display.amount && (
+            <span className="text-primary font-medium mr-1">
+              {display.amount}
             </span>
           )}
+          <span>{display.name}</span>
         </span>
-        <span className="hidden shrink-0 items-center gap-1 rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground sm:flex">
-          {t(`categories.${category}`)}
-          <ChevronDown className="h-3.5 w-3.5 opacity-50" />
-        </span>
+        {item.notes && (
+          <span className="max-w-full truncate text-xs text-muted-foreground">
+            {item.notes}
+          </span>
+        )}
       </button>
 
       {/* Delete button */}

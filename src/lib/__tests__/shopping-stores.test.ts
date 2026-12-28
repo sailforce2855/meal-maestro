@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { guessShoppingCategory } from "../shopping-category";
 import type { ShoppingListItem } from "../shopping-list-types";
 import {
+  groupByStore,
   groupShoppingItems,
   reorderVisible,
   type ShoppingSort,
@@ -67,6 +68,30 @@ describe("groupShoppingItems", () => {
     ]);
     expect(result("name")).toEqual([[null, "appel,prei,Ui,wijn"]]);
     expect(result("own")).toEqual([[null, "prei,appel,Ui,wijn"]]);
+  });
+});
+
+describe("groupByStore", () => {
+  it("keeps the chosen order within each store", () => {
+    const item = (name: string, sort_order: number, storeId: string) => ({
+      item: { id: name, name, sort_order } as ShoppingListItem,
+      category: guessShoppingCategory(name),
+      storeId,
+    });
+    const items = [
+      item("appel", 2, "supermarket"),
+      item("prei", 3, "supermarket"),
+      item("melk", 1, "supermarket"),
+      item("mirin", 0, "asian"),
+    ];
+    const names = (sort: ShoppingSort) =>
+      groupByStore(items, sort, settings.stores).map((group) =>
+        group.items.map((placed) => placed.item.name).join()
+      );
+    expect(names("store")).toEqual(["prei,appel,melk", "mirin"]);
+    expect(names("category")).toEqual(["prei,appel,melk", "mirin"]);
+    expect(names("name")).toEqual(["appel,melk,prei", "mirin"]);
+    expect(names("own")).toEqual(["melk,appel,prei", "mirin"]);
   });
 });
 

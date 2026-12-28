@@ -8,6 +8,7 @@
   header,
   footer,
   .tsqd-parent-container,
+  [data-sonner-toaster],
   nextjs-portal {
     display: none !important;
   }

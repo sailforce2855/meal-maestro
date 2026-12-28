@@ -64,6 +64,22 @@ export function groupShoppingItems(
   return groups.filter((group) => group.items.length > 0);
 }
 
+/** For paper: every store with its items in the chosen order. */
+export function groupByStore(
+  items: PlacedItem[],
+  sort: ShoppingSort,
+  stores: ShoppingStore[]
+): ShoppingGroup[] {
+  return groupShoppingItems(items, "store", stores).map((group) => ({
+    ...group,
+    items: groupShoppingItems(
+      group.items,
+      sort === "store" ? "category" : sort,
+      stores
+    ).flatMap((inner) => inner.items),
+  }));
+}
+
 /**
  * Puts the visible ids in their new order without moving the other ones, so
  * dragging within one store leaves the rest of the list alone.
