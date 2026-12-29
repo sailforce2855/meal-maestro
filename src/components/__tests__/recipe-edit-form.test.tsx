@@ -135,7 +135,7 @@ describe("RecipeEditForm", () => {
     expect(handleSave.mock.calls[0][0]).toMatchObject({
       sections: [],
       ingredients: baseRecipe.ingredients,
-      description: baseRecipe.description,
+      description: "1. A test recipe",
     });
   });
 
@@ -159,8 +159,8 @@ describe("RecipeEditForm", () => {
     const saved = handleSave.mock.calls[0][0];
     expect(saved.description).toBe("");
     expect(saved.sections).toMatchObject([
-      { title: "Rijst", instructions: "Kook met salt.", ingredients: [{ name: "Salt" }] },
-      { title: "Saus", instructions: "Meng pepper.", ingredients: [{ name: "Pepper" }] },
+      { title: "Rijst", instructions: "1. Kook met salt.", ingredients: [{ name: "Salt" }] },
+      { title: "Saus", instructions: "1. Meng pepper.", ingredients: [{ name: "Pepper" }] },
     ]);
   });
 });

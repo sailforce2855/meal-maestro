@@ -9,6 +9,7 @@ import {
   RecipeSection,
 } from "@/types/recipe";
 import { splitIntoSections, withoutDefaultSection } from "@/lib/recipe-sections";
+import { tidyInstructions } from "@/lib/recipe-steps";
 import { validateRecipeInput } from "@/lib/recipe-utils";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -186,8 +187,14 @@ export function RecipeEditForm({
     const derivedTotalTime =
       formData.total_time ??
       (typeof formData.prep_time === "number" ? formData.prep_time : null);
+    const recipeToSave = withoutDefaultSection(formData, defaultTitle);
     const formWithDerivedTotal = {
-      ...withoutDefaultSection(formData, defaultTitle),
+      ...recipeToSave,
+      description: tidyInstructions(recipeToSave.description),
+      sections: recipeToSave.sections?.map((section) => ({
+        ...section,
+        instructions: tidyInstructions(section.instructions),
+      })),
       total_time: derivedTotalTime,
     };
 

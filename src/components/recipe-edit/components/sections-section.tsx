@@ -5,9 +5,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { RecipeSection, RecipeIngredient } from "@/types/recipe";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { StructuredIngredientInput } from "@/components/ingredient-input";
+import { StepsInput } from "./steps-input";
 
 interface SectionsSectionProps {
   sections: RecipeSection[];
@@ -105,16 +105,15 @@ export function SectionsSection({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium leading-none">
+              <p className="text-sm font-medium leading-none">
                 {t("sectionInstructions")}
-              </label>
-              <Textarea
+              </p>
+              <StepsInput
                 value={section.instructions}
-                onChange={(e) =>
-                  handleInstructionsChange(section.id, e.target.value)
+                onChange={(instructions) =>
+                  handleInstructionsChange(section.id, instructions)
                 }
                 placeholder={t("sectionInstructionsPlaceholder")}
-                className="min-h-[120px]"
                 disabled={disabled}
               />
             </div>
