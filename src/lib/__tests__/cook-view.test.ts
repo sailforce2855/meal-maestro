@@ -6,7 +6,6 @@ import {
 } from "@/lib/cook-view";
 import type { RecipeIngredient } from "@/types/recipe";
 
-const labels = { instructions: "Instructies", notes: "Notities" };
 const flour: RecipeIngredient = {
   id: "1",
   name: "bloem",
@@ -22,9 +21,8 @@ describe("buildCookSections", () => {
           sections: null,
           ingredients: [flour],
           description: "1. Meng\n2. Bak",
-          notes: "",
         },
-        labels
+        "Instructies"
       )
     ).toEqual([
       {
@@ -36,9 +34,8 @@ describe("buildCookSections", () => {
     ]);
   });
 
-  it("keeps sections in order, drops empty ones and ends with the notes", () => {
-    const sections = buildCookSections(
-      {
+  it("keeps sections in order, drops empty ones and leaves out the notes", () => {
+    const recipe = {
         sections: [
           { id: "a", title: "Deeg", ingredients: [flour], instructions: "" },
           { id: "b", title: "Leeg", ingredients: [], instructions: "" },
@@ -46,22 +43,19 @@ describe("buildCookSections", () => {
         ],
         ingredients: [],
         description: "",
-        notes: "Lekker\n\nmet salie",
-      },
-      labels
-    );
+        notes: "Voor de buren",
+      };
+    const sections = buildCookSections(recipe, "Instructies");
     expect(sections.map(({ title }) => title)).toEqual([
       "Deeg",
       "Instructies",
-      "Notities",
     ]);
     expect(sections[1]).toMatchObject({ steps: ["Bak"], remarks: ["Tip"] });
-    expect(sections[2].remarks).toEqual(["Lekker", "met salie"]);
   });
 
   it("returns nothing for an empty recipe", () => {
     expect(
-      buildCookSections({ ingredients: [], description: "" }, labels)
+      buildCookSections({ ingredients: [], description: "" }, "Instructies")
     ).toEqual([]);
   });
 });

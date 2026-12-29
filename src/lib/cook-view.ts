@@ -9,10 +9,13 @@ export interface CookSection {
   remarks: string[];
 }
 
-/** The recipe as a list of cards for the cooking view, without empty ones. */
+/**
+ * The recipe as a list of cards for the cooking view, without empty ones.
+ * The notes are personal and only shown on the recipe page.
+ */
 export function buildCookSections(
-  recipe: Pick<Recipe, "sections" | "ingredients" | "description" | "notes">,
-  labels: { instructions: string; notes: string }
+  recipe: Pick<Recipe, "sections" | "ingredients" | "description">,
+  untitled: string
 ): CookSection[] {
   const source = recipe.sections?.length
     ? recipe.sections
@@ -30,22 +33,13 @@ export function buildCookSections(
         instructions || ""
       );
       return {
-        title: title || labels.instructions,
+        title: title || untitled,
         ingredients: ingredients ?? [],
         steps,
         remarks: descriptiveText,
       };
     }
   );
-  sections.push({
-    title: labels.notes,
-    ingredients: [],
-    steps: [],
-    remarks: (recipe.notes ?? "")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean),
-  });
 
   return sections.filter(
     ({ ingredients, steps, remarks }) =>

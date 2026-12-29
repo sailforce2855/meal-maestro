@@ -138,11 +138,7 @@ export function RecipeCookView({
   const [done, setDone] = useState(() => loadCookProgress(recipe));
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
   const sections = useMemo(
-    () =>
-      buildCookSections(recipe, {
-        instructions: t("instructions"),
-        notes: t("notesLabel"),
-      }),
+    () => buildCookSections(recipe, t("instructions")),
     [recipe, t]
   );
 

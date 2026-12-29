@@ -131,15 +131,6 @@ function buildColumns(
     ]);
   }
 
-  addSection(
-    instructions,
-    t("notesLabel"),
-    (recipe.notes ?? "")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-  );
-
   return { ingredients, instructions };
 }
 
