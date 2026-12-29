@@ -30,6 +30,7 @@ import { AdminUsageStatsResponse } from "@/app/api/admin/usage-stats/route";
 import { AdminChartsSection } from "@/components/admin/admin-charts-section";
 import { useTranslations } from "next-intl";
 import { MONTHLY_SPEND_CAP_USD } from "@/config/usage-limits";
+import { formatCost } from "@/lib/format-cost";
 
 interface DashboardStats {
   totalUsers: number;
@@ -212,16 +213,6 @@ export default function AdminDashboard() {
       fetchOverviewStats();
     }
   }, [isAdmin]);
-
-  const formatCost = (cost: number): string => {
-    if (cost >= 1) {
-      return `$${cost.toFixed(2)}`;
-    } else if (cost >= 0.001) {
-      return `$${cost.toFixed(4)}`;
-    } else {
-      return `$${cost.toFixed(6)}`;
-    }
-  };
 
   const formatNumber = (num: number): string => {
     if (num >= 1000000) {

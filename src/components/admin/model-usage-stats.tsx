@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Zap, DollarSign, Activity } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { formatCost } from "@/lib/format-cost";
 
 interface ModelUsageData {
   model: string;
@@ -80,17 +81,6 @@ export function ModelUsageStats({ data, isLoading }: ModelUsageStatsProps) {
     return "bg-gray-100 text-gray-800 hover:bg-gray-200";
   };
 
-  const formatCost = (cost: number) => {
-    if (cost < 0.01) {
-      return `$${(cost * 1000).toFixed(3)}k`; // Show as fractions of cents
-    }
-    return `$${cost.toFixed(3)}`;
-  };
-
-  const formatAvgCost = (cost: number) => {
-    return `$${cost.toFixed(6)}`;
-  };
-
   return (
     <Card className="col-span-full">
       <CardHeader>
@@ -148,7 +138,7 @@ export function ModelUsageStats({ data, isLoading }: ModelUsageStatsProps) {
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">{t("avgCost")}:</span>
                     <span className="font-medium">
-                      {formatAvgCost(modelData.totalCost / modelData.totalCalls)}
+                      {formatCost(modelData.totalCost / modelData.totalCalls)}
                     </span>
                   </div>
                 </div>

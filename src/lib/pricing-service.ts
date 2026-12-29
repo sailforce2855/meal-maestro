@@ -7,6 +7,7 @@ import {
   normalizeModelName,
   isValidTier
 } from './pricing-config';
+import { formatCost } from './format-cost';
 
 export interface CostCalculation {
   inputCost: number;
@@ -127,13 +128,7 @@ export class PricingService {
   }
 
   public formatCost(cost: number): string {
-    if (cost >= 1) {
-      return `$${cost.toFixed(2)}`;
-    } else if (cost >= 0.001) {
-      return `$${cost.toFixed(4)}`;
-    } else {
-      return `$${cost.toFixed(6)}`;
-    }
+    return formatCost(cost);
   }
 
   public validateModel(model: string): { valid: boolean; message?: string } {

@@ -26,6 +26,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useUserCosts } from "@/lib/hooks/use-user-costs";
 import { toast } from "sonner";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
+import { formatCost } from "@/lib/format-cost";
 import {
   LocalizedJsonLdSchema,
   useLocalizedSchemas,
@@ -96,16 +97,6 @@ export default function AboutPage() {
       } catch (_err) {
         toast.error(t("shareError"));
       }
-    }
-  };
-
-  const formatCost = (cost: number): string => {
-    if (cost >= 1) {
-      return `$${cost.toFixed(2)}`;
-    } else if (cost >= 0.001) {
-      return `$${cost.toFixed(4)}`;
-    } else {
-      return `$${cost.toFixed(6)}`;
     }
   };
 
