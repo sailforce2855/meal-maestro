@@ -7,6 +7,13 @@ import {
 import { eq, gte, lte, isNotNull, count, and } from "drizzle-orm";
 import { type UserUsageStats, type UsageStats } from "./usage-tracking-service";
 
+/** A date without a time means that whole day, so today's usage counts as well. */
+export function endOfRange(endDate: string): Date {
+  return new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? `${endDate}T23:59:59.999Z` : endDate
+  );
+}
+
 interface ApiUsageRow {
   id: string;
   user_id: string;
@@ -49,7 +56,7 @@ export class AdminUsageService {
         conditions.push(gte(apiUsage.timestamp, new Date(startDate)));
       }
       if (endDate) {
-        conditions.push(lte(apiUsage.timestamp, new Date(endDate)));
+        conditions.push(lte(apiUsage.timestamp, endOfRange(endDate)));
       }
 
       const rows = await db
@@ -136,7 +143,7 @@ export class AdminUsageService {
         conditions.push(gte(apiUsage.timestamp, new Date(startDate)));
       }
       if (endDate) {
-        conditions.push(lte(apiUsage.timestamp, new Date(endDate)));
+        conditions.push(lte(apiUsage.timestamp, endOfRange(endDate)));
       }
 
       const rows = await db
@@ -196,7 +203,7 @@ export class AdminUsageService {
         .where(
           and(
             gte(apiUsage.timestamp, new Date(startDate)),
-            lte(apiUsage.timestamp, new Date(endDate)),
+            lte(apiUsage.timestamp, endOfRange(endDate)),
           ),
         )
         .orderBy(apiUsage.timestamp);
@@ -337,7 +344,7 @@ export class AdminUsageService {
         conditions.push(gte(apiUsage.timestamp, new Date(startDate)));
       }
       if (endDate) {
-        conditions.push(lte(apiUsage.timestamp, new Date(endDate)));
+        conditions.push(lte(apiUsage.timestamp, endOfRange(endDate)));
       }
 
       const rows = await db
