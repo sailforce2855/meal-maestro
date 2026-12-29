@@ -1,3 +1,4 @@
+import { formatMonth, getMonthStart } from "@/lib/usage-month";
 import { db } from "@/db";
 import { monthlyUsageSummary, usageAlertEvents } from "@/db/schema";
 import { and, eq, gte, count, isNull, sql } from "drizzle-orm";
@@ -55,7 +56,7 @@ export class UsageLimitService {
     userId: string,
     asOf: Date = new Date(),
   ): Promise<MonthlySummaryRow | null> {
-    const monthStart = this.getMonthStart(asOf);
+    const monthStart = getMonthStart(asOf);
 
     const [row] = await db
       .select()
@@ -115,7 +116,7 @@ export class UsageLimitService {
   }> {
     const { endpoint, timestamp, costUsd } = options;
     const callTime = timestamp || new Date();
-    const monthStart = this.getMonthStart(callTime);
+    const monthStart = getMonthStart(callTime);
     const cost = Number(costUsd.toFixed(4));
     const tokens = usage.totalTokens;
 
@@ -206,7 +207,7 @@ export class UsageLimitService {
 
     await this.logAlertEvent(
       userId,
-      summary ? summary.month_start : this.getMonthStart(now),
+      summary ? summary.month_start : getMonthStart(now),
       "rate-limit",
       "rate-limit",
       { endpoint },
@@ -340,7 +341,7 @@ export class UsageLimitService {
     }
 
     const monthStart =
-      context.summary?.month_start ?? this.getMonthStart(new Date());
+      context.summary?.month_start ?? getMonthStart(new Date());
     const locale = "en";
 
     const levelLabel = this.getLevelLabel(context.level, locale);
@@ -355,7 +356,7 @@ export class UsageLimitService {
       levelLabel,
       userId: context.userId,
       endpoint: context.endpoint,
-      monthLabel: this.formatMonthLabel(monthStart),
+      monthLabel: formatMonth(monthStart, "en-US"),
       totalCostFormatted: pricingService.formatCost(context.totalCost ?? 0),
       limitFormatted: pricingService.formatCost(MONTHLY_SPEND_CAP_USD),
     });
@@ -367,24 +368,6 @@ export class UsageLimitService {
       },
       { to: recipient },
     );
-  }
-
-  private getMonthStart(date: Date): string {
-    return new Date(date.getFullYear(), date.getMonth(), 1)
-      .toISOString()
-      .slice(0, 10);
-  }
-
-  private formatMonthLabel(monthStart: string): string {
-    const date = new Date(monthStart);
-    if (Number.isNaN(date.getTime())) {
-      return monthStart;
-    }
-
-    return date.toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    });
   }
 
   private getLevelLabel(

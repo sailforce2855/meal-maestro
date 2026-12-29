@@ -6,6 +6,7 @@ import {
 } from "@/db/schema";
 import { eq, gte, lte, isNotNull, count, and } from "drizzle-orm";
 import { type UserUsageStats, type UsageStats } from "./usage-tracking-service";
+import { getMonthStart } from "./usage-month";
 
 /** A date without a time means that whole day, so today's usage counts as well. */
 export function endOfRange(endDate: string): Date {
@@ -510,10 +511,7 @@ export class AdminUsageService {
   > {
     try {
       const targetMonthStart =
-        monthStart ||
-        new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-          .toISOString()
-          .split("T")[0];
+        monthStart || getMonthStart(new Date());
 
       const data = await db
         .select()

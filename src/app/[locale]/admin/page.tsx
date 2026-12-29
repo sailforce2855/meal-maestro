@@ -31,6 +31,7 @@ import { AdminChartsSection } from "@/components/admin/admin-charts-section";
 import { useTranslations } from "next-intl";
 import { MONTHLY_SPEND_CAP_USD } from "@/config/usage-limits";
 import { formatCost } from "@/lib/format-cost";
+import { formatMonth } from "@/lib/usage-month";
 
 interface DashboardStats {
   totalUsers: number;
@@ -229,18 +230,6 @@ export default function AdminDashboard() {
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-  };
-
-  const formatMonth = (monthStart: string): string => {
-    const date = new Date(monthStart);
-    if (Number.isNaN(date.getTime())) {
-      return monthStart;
-    }
-
-    return date.toLocaleDateString(undefined, {
-      month: 'long',
-      year: 'numeric',
-    });
   };
 
   if (authLoading || adminLoading) {
