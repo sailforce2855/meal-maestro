@@ -78,7 +78,7 @@ export const RecipePostBodySchema = z.object({
   category: z.enum(recipeCategoryValues),
   description: z.string().optional(),
   season: z.enum(recipeSeasonValues).optional(),
-  cuisine: z.enum(cuisineTypeValues).optional(),
+  cuisine: z.enum(cuisineTypeValues).nullable().optional(),
   diet_types: z.array(z.enum(dietTypeValues)).optional(),
   cooking_methods: z.array(z.enum(cookingMethodTypeValues)).optional(),
   dish_types: z.array(z.enum(dishTypeValues)).optional(),

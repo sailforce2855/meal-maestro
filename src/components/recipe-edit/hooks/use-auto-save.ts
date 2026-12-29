@@ -79,7 +79,7 @@ export function useAutoSave({
         servings: formData.servings,
         description: formData.description,
         category: formData.category,
-        cuisine: formData.cuisine,
+        cuisine: formData.cuisine ?? null,
         diet_types: formData.diet_types,
         cooking_methods: formData.cooking_methods,
         dish_types: formData.dish_types,
