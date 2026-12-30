@@ -68,7 +68,7 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
   fish:
     "vis zalm zalmfilet tonijn kabeljauw schol tong zeebaars dorade forel haring " +
     "makreel garnaal garnalen gamba mosselen inktvis krab kreeft rivierkreeft " +
-    "coquille coquilles oester zwaardvis surimi",
+    "coquille coquilles jakobsschelp jakobsschelpen oester zwaardvis surimi",
   coldCuts:
     "ham spek ontbijtspek bacon pancetta salami salamiworst chorizo prosciutto " +
     "carpaccio rookvlees filet_americain pate paté leverworst mortadella " +
@@ -133,7 +133,7 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
   alcohol:
     "wijn kookwijn bier champagne prosecco cava rum wodka gin whisky cognac " +
     "likeur koffielikeur limoncello pernod pastis port sherry marsala vermout " +
-    "aperol campari cointreau calvados",
+    "aperol campari cointreau calvados sake",
 };
 
 /** Products that shops also sell gluten free, on a shelf of their own. */
