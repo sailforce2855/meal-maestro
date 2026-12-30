@@ -1,4 +1,5 @@
 import { RecipeInput } from "@/types/recipe";
+import { pickRecipeDetails } from "@/lib/recipe-details";
 
 export interface AIRecipeData {
   title?: string;
@@ -34,6 +35,10 @@ export interface AIRecipeData {
   occasions?: string[];
   characteristics?: string[];
   season?: string;
+  reference?: string;
+  prep_time?: number;
+  total_time?: number;
+  pairing_wine?: string;
   utensils?: string[];
 }
 
@@ -66,7 +71,7 @@ export class FormTransformerService {
         characteristics: recipeData.characteristics,
       }),
       ...(recipeData.season && { season: recipeData.season }),
-      ...(recipeData.utensils && { utensils: recipeData.utensils }),
+      ...pickRecipeDetails({ ...recipeData }),
     };
 
     if (recipeData.ingredients && recipeData.ingredients.length > 0) {

@@ -84,6 +84,12 @@ Always order ingredients logically for cooking preparation:
 const DESCRIPTION_BLOCK = `DESCRIPTION: Write detailed step-by-step cooking instructions with times, temperatures, and techniques. Each step on separate line.
 Example: "1. Preheat oven to 350°F.\n2. Mix ingredients until combined.\n3. Bake 25-30 minutes until golden."`;
 
+const SOURCE_DETAILS_BLOCK = `SOURCE DETAILS:
+- Read the whole source, including headers, icons, side columns and footers
+- Fill reference, prep_time, total_time, pairing_wine and utensils when the source mentions them (e.g. "35 min", "wine advice", "you will need")
+- Copy these details as written; NEVER invent or estimate them. Leave a field out when the source does not mention it
+- Put wine advice in pairing_wine only, never in the instructions`;
+
 export const RECIPE_CREATION_QUALITY_PROMPT = [
   SERVING_SIZE_ANALYSIS,
   VALID_TAGS,
@@ -93,6 +99,7 @@ export const RECIPE_CREATION_QUALITY_PROMPT = [
   UNIT_CONVERSION_BLOCK,
   INGREDIENT_ORDERING_BLOCK,
   DESCRIPTION_BLOCK,
+  SOURCE_DETAILS_BLOCK,
 ].join("\n\n");
 
 export const SYSTEM_PROMPT = [

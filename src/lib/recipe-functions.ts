@@ -22,6 +22,7 @@ import {
 } from "@/lib/recipe-utils";
 import { RecipeScraper } from "@/lib/recipe-scraper";
 import { UrlDetector } from "@/lib/url-detector";
+import { durationToMinutes, pickRecipeDetails } from "@/lib/recipe-details";
 
 // Unit preference mappings (constrained to database-supported units)
 const UNIT_PREFERENCE_MAPPINGS = {
@@ -300,6 +301,32 @@ export function createRecipeFormFunction(
             type: "string",
             description: "Optional seasonal relevance",
             enum: Object.values(RecipeSeason),
+          },
+          reference: {
+            type: "string",
+            description:
+              "Where the recipe comes from, as stated in the source: website, book, magazine, author, issue, page, menu number or date. Omit if not stated.",
+          },
+          prep_time: {
+            type: "number",
+            description:
+              "Preparation time in minutes, as stated in the source. Use this field when only one time is stated. Omit if not stated.",
+          },
+          total_time: {
+            type: "number",
+            description:
+              "Total time in minutes including waiting, only when stated separately in the source. Omit if not stated.",
+          },
+          pairing_wine: {
+            type: "string",
+            description:
+              "Wine advice, as stated in the source. Omit if not stated, unless the user asks for a suggestion.",
+          },
+          utensils: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              "Kitchen equipment listed in the source, one item each. Omit if no equipment is listed.",
           },
         },
       },
@@ -647,6 +674,7 @@ export async function updateRecipeForm(
       occasions: validOccasions,
       characteristics: validCharacteristics,
       season,
+      ...pickRecipeDetails(args),
     };
 
     return {
@@ -892,7 +920,16 @@ export async function extractRecipeFromUrl(
       console.log("⚠️ [Recipe Functions] No ingredients found in scraped data");
     }
 
+    const prepTime = durationToMinutes(scrapedData.prepTime);
+    const cookTime = durationToMinutes(scrapedData.cookTime);
     const formUpdate = {
+      ...pickRecipeDetails({
+        reference: normalizedUrl,
+        prep_time: prepTime,
+        total_time:
+          durationToMinutes(scrapedData.totalTime) ??
+          (prepTime && cookTime ? prepTime + cookTime : undefined),
+      }),
       title: scrapedData.title,
       description: scrapedData.description,
       servings: scrapedData.servings || 4,

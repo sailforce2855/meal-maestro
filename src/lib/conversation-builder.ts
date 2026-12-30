@@ -29,6 +29,11 @@ export interface FormUpdate {
   category?: string;
   tags?: string[];
   season?: string;
+  reference?: string;
+  prep_time?: number;
+  total_time?: number;
+  pairing_wine?: string;
+  utensils?: string[];
 }
 
 export interface ChatContext {

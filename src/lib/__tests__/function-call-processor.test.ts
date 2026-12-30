@@ -129,10 +129,12 @@ describe('FunctionCallProcessor.processFunctionCall', () => {
       success: true,
       formUpdate: {
         title: 'Scraped Title',
+        reference: 'https://example.com/cake',
+        prep_time: 20,
       },
     });
     mockedUpdateRecipeForm.mockResolvedValueOnce({
-      formUpdate: { title: 'Normalized Title' },
+      formUpdate: { title: 'Normalized Title', reference: 'Example', prep_time: 25 },
       success: true,
     });
     mockedCreateChatCompletion.mockResolvedValueOnce({
@@ -170,7 +172,11 @@ describe('FunctionCallProcessor.processFunctionCall', () => {
     expect(result.functionResult).toEqual({
       function: 'update_recipe_form',
       result: {
-        formUpdate: { title: 'Normalized Title' },
+        formUpdate: {
+          title: 'Normalized Title',
+          reference: 'https://example.com/cake',
+          prep_time: 20,
+        },
         success: true,
       },
     });

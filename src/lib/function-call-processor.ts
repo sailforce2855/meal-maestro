@@ -8,6 +8,7 @@ import {
 import { createChatCompletion } from "./openai-service";
 import { getAIProcessingPrompt, getRecipeRecoveryPrompt } from "./chat-prompts";
 import { FormUpdate } from "./conversation-builder";
+import { pickRecipeDetails } from "./recipe-details";
 
 export interface FunctionCallResult {
   function: string;
@@ -282,6 +283,11 @@ export class FunctionCallProcessor {
         const processingResult = await updateRecipeForm(
           JSON.parse(processingTool.function.arguments)
         );
+        // The link and times read from the page itself beat the AI's reading
+        const formUpdate = {
+          ...(processingResult.formUpdate as FormUpdate),
+          ...pickRecipeDetails({ ...urlResult.formUpdate }),
+        };
 
         const responseContent =
           completion.choices[0].message.content ||
@@ -292,7 +298,7 @@ export class FunctionCallProcessor {
         return {
           functionResult: {
             function: processingTool.function.name,
-            result: processingResult,
+            result: { ...processingResult, formUpdate },
           },
           responseContent,
         };
