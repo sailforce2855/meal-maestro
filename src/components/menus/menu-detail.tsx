@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDuration } from "@/lib/format-duration";
 import {
   useDeleteMenuMutation,
   useUpdateMenuMutation,
@@ -166,7 +167,7 @@ export function MenuDetail({ menu, recipes }: MenuDetailProps) {
                       </span>
                       {!!dish.total_time && (
                         <span className="block text-sm text-muted-foreground">
-                          {t("minutes", { count: dish.total_time })}
+                          {formatDuration(dish.total_time, locale)}
                         </span>
                       )}
                     </span>

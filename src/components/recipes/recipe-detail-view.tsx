@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageWrapper } from "@/components/ui/page-wrapper";
@@ -45,6 +46,7 @@ import type {
   RecipeNutritionValues,
   RecipeIngredient,
 } from "@/types/recipe";
+import { formatLabeledDuration } from "@/lib/format-duration";
 import { getIngredientDisplay } from "@/lib/ingredient-display";
 import { isNutritionOutdated } from "@/lib/nutrition-cache-key";
 import { cn, processInstructions } from "@/lib/utils";
@@ -189,6 +191,7 @@ export function RecipeDetailView({
     });
   };
 
+  const locale = useLocale();
   const hasTimeMeta =
     typeof recipe.prep_time === "number" ||
     typeof recipe.total_time === "number";
@@ -523,17 +526,25 @@ export function RecipeDetailView({
                       {typeof recipe.prep_time === "number" ? (
                         <div className="flex items-center gap-2">
                           <Slice className="h-4 w-4 text-primary" />
-                          <span className="text-foreground">{`${recipe.prep_time} ${t(
-                            "minutesShort"
-                          )}. ${t("prepTimeLabel").toLowerCase()}`}</span>
+                          <span className="text-foreground">
+                            {formatLabeledDuration(
+                              recipe.prep_time,
+                              t("prepTimeLabel"),
+                              locale
+                            )}
+                          </span>
                         </div>
                       ) : null}
                       {typeof recipe.total_time === "number" ? (
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-primary" />
-                          <span className="text-foreground">{`${recipe.total_time} ${t(
-                            "minutesShort"
-                          )}. ${t("totalTimeLabel").toLowerCase()}`}</span>
+                          <span className="text-foreground">
+                            {formatLabeledDuration(
+                              recipe.total_time,
+                              t("totalTimeLabel"),
+                              locale
+                            )}
+                          </span>
                         </div>
                       ) : null}
                     </div>

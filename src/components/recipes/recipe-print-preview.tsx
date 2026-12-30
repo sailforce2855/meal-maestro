@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { useLocale } from "next-intl";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -23,6 +24,7 @@ import {
   Wine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatLabeledDuration } from "@/lib/format-duration";
 import type { IngredientDisplay } from "@/lib/ingredient-display";
 import {
   chooseAutoSize,
@@ -196,8 +198,7 @@ function PrintHeader({
   RecipePrintPreviewProps,
   "recipe" | "category" | "season" | "tags" | "t"
 >) {
-  const minutes = (value: number, label: string) =>
-    `${value} ${t("minutesShort")}. ${t(label).toLowerCase()}`;
+  const locale = useLocale();
   const wine = recipe.pairing_wine?.trim();
   const reference = recipe.reference?.trim();
 
@@ -225,7 +226,7 @@ function PrintHeader({
               icon={<Slice />}
               wide={typeof recipe.total_time !== "number"}
             >
-              {minutes(recipe.prep_time, "prepTimeLabel")}
+              {formatLabeledDuration(recipe.prep_time, t("prepTimeLabel"), locale)}
             </InfoRow>
           )}
           {typeof recipe.total_time === "number" && (
@@ -233,7 +234,7 @@ function PrintHeader({
               icon={<Clock />}
               wide={typeof recipe.prep_time !== "number"}
             >
-              {minutes(recipe.total_time, "totalTimeLabel")}
+              {formatLabeledDuration(recipe.total_time, t("totalTimeLabel"), locale)}
             </InfoRow>
           )}
           {tags.length > 0 && (
