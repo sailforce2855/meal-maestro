@@ -27,6 +27,7 @@ export function toRecipeResponse(row: DrizzleRecipe): Recipe {
     characteristics:
       (row.characteristics as Recipe["characteristics"]) ?? undefined,
     last_eaten: row.lastEaten?.toISOString() ?? undefined,
+    is_favorite: row.isFavorite,
     image_url: row.imageUrl ?? undefined,
     image_metadata:
       (row.imageMetadata as Recipe["image_metadata"]) ?? undefined,

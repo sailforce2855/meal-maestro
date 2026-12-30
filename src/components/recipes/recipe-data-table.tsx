@@ -149,6 +149,8 @@ export function RecipeDataTable({
     columns,
     // Selections must follow the recipe, not its position in the list
     getRowId: (recipe) => recipe.id,
+    // Otherwise every tap on a heart would jump back to the first page
+    autoResetPageIndex: false,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     initialState: {
@@ -319,12 +321,29 @@ export function RecipeDataTable({
     },
   });
 
+  React.useEffect(() => {
+    table.setPageIndex(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new selection of recipes starts at page one
+  }, [globalFilter, columnFilters, sorting]);
+
+  const { pageIndex } = table.state.pagination;
+  const lastPageIndex = Math.max(table.getPageCount() - 1, 0);
+  React.useEffect(() => {
+    if (!loading && pageIndex > lastPageIndex) table.setPageIndex(lastPageIndex);
+  }, [loading, pageIndex, lastPageIndex, table]);
+
   const selectedRowCount = table.getFilteredSelectedRowModel().rows.length;
   // A menu is often built by searching several times, so it also counts hidden selections
   const menuRecipes = sortByCourse(
     data.filter((recipe) => recipe.id in rowSelection)
   );
   const hasFilters = searchInput.trim().length > 0 || columnFilters.length > 0;
+
+  const emptyText =
+    columnFilters.some((filter) => filter.id === "is_favorite") &&
+    !data.some((recipe) => recipe.is_favorite)
+      ? tTable("noFavorites")
+      : tTable("noRecipesFound");
 
   const clearFilters = () => {
     setGlobalFilter("");
@@ -504,6 +523,7 @@ export function RecipeDataTable({
           table={table}
           columns={columns}
           loading={loading}
+          emptyText={emptyText}
           clickedRecipeId={clickedRecipeId}
           onRowMouseEnter={handleRowMouseEnter}
           onRowClick={(recipe) => handleRowClick(recipe)}
@@ -512,6 +532,7 @@ export function RecipeDataTable({
         <RecipeGridView
           table={table}
           loading={loading}
+          emptyText={emptyText}
           onRowMouseEnter={handleRowMouseEnter}
           onRowClick={(recipe) => handleRowClick(recipe)}
           translateCategory={(category) => translateCategory(category)}

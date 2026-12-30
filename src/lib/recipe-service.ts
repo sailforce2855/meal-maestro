@@ -125,6 +125,18 @@ export const recipeService = {
     return response.json();
   },
 
+  async setFavorite(id: string, isFavorite: boolean): Promise<void> {
+    const response = await authenticatedFetch(`/api/recipes/${id}/favorite`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ is_favorite: isFavorite })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to update favorite: ${response.status}`);
+    }
+  },
+
   async deleteRecipe(id: string): Promise<{ success: boolean }> {
     const response = await authenticatedFetch(`/api/recipes/${id}`, {
       method: 'DELETE'

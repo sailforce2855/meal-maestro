@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ServingSizeSelector } from "@/components/serving-size-selector";
 import { MarkAsEatenSplitButton } from "@/components/recipes/mark-as-eaten-split-button";
+import { FavoriteButton } from "@/components/recipes/favorite-button";
 import { useAddToShoppingList } from "@/components/recipes/add-to-shopping-list";
 import { getSourcedIngredients } from "@/lib/shopping-source";
 import { IngredientRow } from "@/components/recipes/ingredient-row";
@@ -344,9 +345,16 @@ export function RecipeDetailView({
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 print:grid-cols-1">
             <div className="order-2 lg:order-1 space-y-6 lg:col-span-2">
               <div>
-                <CardTitle className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 leading-tight">
-                  {recipe.title}
-                </CardTitle>
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <CardTitle className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                    {recipe.title}
+                  </CardTitle>
+                  <FavoriteButton
+                    recipe={recipe}
+                    className="size-10 shrink-0 print:hidden"
+                    iconClassName="size-6"
+                  />
+                </div>
 
                 <div className="flex flex-wrap items-center gap-3 header-meta-row">
                   <div className="flex items-center gap-2 text-muted-foreground">

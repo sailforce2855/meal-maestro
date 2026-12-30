@@ -203,6 +203,7 @@ export const recipes = pgTable(
     category: recipeCategoryEnum("category").notNull().default("main-course"),
     season: recipeSeasonEnum("season"),
     lastEaten: timestamp("last_eaten"),
+    isFavorite: boolean("is_favorite").notNull().default(false),
     cuisine: cuisineTypeEnum("cuisine"),
     dietTypes: dietTypeEnum("diet_types").array(),
     cookingMethods: cookingMethodTypeEnum("cooking_methods").array(),

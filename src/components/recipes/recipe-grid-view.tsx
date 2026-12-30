@@ -12,11 +12,13 @@ import type { RecipeTableFeatures } from "./recipe-table-config";
 import { Recipe, RecipeCategory, RecipeSeason } from "@/types/recipe";
 import { useTranslations } from "next-intl";
 import { useLocalizedDateFormatter } from "@/lib/date-utils";
+import { FavoriteButton } from "./favorite-button";
 import { getTagLabels, TagTranslator } from "./recipe-table-helpers";
 
 interface RecipeGridViewProps {
   table: Table<RecipeTableFeatures, Recipe>;
   loading?: boolean;
+  emptyText: string;
   onRowMouseEnter: (recipeId: string) => void;
   onRowClick: (recipe: Recipe) => void;
   translateCategory: (category: RecipeCategory) => string;
@@ -29,6 +31,7 @@ const DEFAULT_PLACEHOLDER = "/placeholder-image.webp";
 export function RecipeGridView({
   table,
   loading = false,
+  emptyText,
   onRowMouseEnter,
   onRowClick,
   translateCategory,
@@ -83,8 +86,8 @@ export function RecipeGridView({
 
   if (!rows?.length) {
     return (
-      <div className="flex h-24 items-center justify-center rounded-md border text-muted-foreground">
-        {tTable("noRecipesFound")}
+      <div className="flex h-24 items-center justify-center rounded-md border px-4 text-center text-muted-foreground">
+        {emptyText}
       </div>
     );
   }
@@ -153,6 +156,10 @@ export function RecipeGridView({
                     className="border border-border/70 bg-background/80 shadow-sm backdrop-blur"
                   />
                 </div>
+                <FavoriteButton
+                  recipe={recipe}
+                  className="absolute bottom-3 right-3 size-10 bg-background/85 shadow-sm backdrop-blur hover:bg-background dark:hover:bg-background"
+                />
               </div>
 
               <CardContent className="flex h-full flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-4">

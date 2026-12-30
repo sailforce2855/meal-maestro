@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ColumnDef } from "@tanstack/react-table";
 import { RecipeDataTable } from "@/components/recipes/recipe-data-table";
@@ -20,7 +20,9 @@ vi.mock("@/app/i18n/routing", () => ({
   }),
 }));
 
+const { setFavorite } = vi.hoisted(() => ({ setFavorite: vi.fn() }));
 vi.mock("@/lib/hooks/use-recipes-query", () => ({
+  useFavoriteMutation: () => ({ mutate: setFavorite }),
   useDeleteRecipesMutation: () => ({ mutateAsync: vi.fn() }),
   useMarkRecipesAsEatenMutation: () => ({ mutateAsync: vi.fn() }),
 }));
@@ -39,6 +41,15 @@ const columns: ColumnDef<RecipeTableFeatures, Recipe, unknown>[] = [
     accessorKey: "category",
     header: "Category",
     filterFn: (row, id, value: string[]) => value.includes(row.getValue(id)),
+  },
+];
+
+const favoriteColumns: ColumnDef<RecipeTableFeatures, Recipe, unknown>[] = [
+  ...columns,
+  {
+    id: "is_favorite",
+    accessorFn: (recipe) => Boolean(recipe.is_favorite),
+    filterFn: (row, id, value) => row.getValue(id) === value,
   },
 ];
 
@@ -256,5 +267,65 @@ describe("RecipeDataTable filter state", () => {
       recipe_ids: expect.arrayContaining(recipes.map((recipe) => recipe.id)),
     });
     expect(screen.queryByRole("button", { name: /compose/ })).toBeNull();
+  });
+
+  it("marks a recipe as favorite with its heart", () => {
+    renderTable([recipes[0], { ...recipes[1], is_favorite: true }]);
+    fireEvent.click(screen.getByTitle("tileView"));
+
+    const [first, second] = screen.getAllByRole("button", {
+      name: /favoriteLabel/,
+    });
+    expect(first).toHaveAttribute("aria-pressed", "false");
+    expect(second).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(first);
+    expect(setFavorite).toHaveBeenCalledWith(
+      { id: "recipe-1", isFavorite: true },
+      expect.anything()
+    );
+  });
+
+  it("shows only favorites, with a hint when there are none", () => {
+    const view = renderTable(
+      [recipes[0], { ...recipes[1], is_favorite: true }],
+      favoriteColumns
+    );
+    fireEvent.click(screen.getByRole("button", { name: "favorites" }));
+    expect(screen.getByText("Tomato Soup")).toBeInTheDocument();
+    expect(screen.queryByText("Spaghetti Carbonara")).not.toBeInTheDocument();
+
+    view.rerender(<RecipeDataTable columns={favoriteColumns} data={recipes} />);
+    expect(screen.getByText("noFavorites")).toBeInTheDocument();
+  });
+
+  it("stays on the page when a recipe in the list changes", async () => {
+    const view = renderTable(paginatedRecipes);
+    fireEvent.click(screen.getByRole("button", { name: "goToNextPage" }));
+    expect(screen.getByText("Recipe 05")).toBeInTheDocument();
+
+    view.rerender(
+      <RecipeDataTable
+        columns={columns}
+        data={paginatedRecipes.map((recipe) => ({ ...recipe, is_favorite: true }))}
+      />
+    );
+    // A page reset by the table is queued, not immediate
+    await act(async () => {});
+    expect(screen.getByText("Recipe 05")).toBeInTheDocument();
+  });
+
+  it("returns to the first page for a new filter and after deleting a full page", async () => {
+    const view = renderTable(paginatedRecipes);
+    fireEvent.click(screen.getByRole("button", { name: "goToNextPage" }));
+    view.rerender(
+      <RecipeDataTable columns={columns} data={paginatedRecipes.slice(0, 30)} />
+    );
+    expect(await screen.findByText("Recipe 35")).toBeInTheDocument();
+
+    view.rerender(<RecipeDataTable columns={columns} data={paginatedRecipes} />);
+    fireEvent.click(screen.getByRole("button", { name: "goToNextPage" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "recipe" } });
+    expect(await screen.findByText("Recipe 35")).toBeInTheDocument();
   });
 });

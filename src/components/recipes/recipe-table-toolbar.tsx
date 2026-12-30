@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Filter,
+  Heart,
   LayoutGrid,
   List,
   Search,
@@ -30,6 +31,7 @@ import type { SortingState, Table } from "@tanstack/react-table";
 import type { RecipeTableFeatures } from "./recipe-table-config";
 import { Recipe } from "@/types/recipe";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 
 const SORT_OPTIONS = [
   { key: "newest", id: "created_at", desc: true },
@@ -77,6 +79,8 @@ export function RecipeTableToolbar({
   const tTable = useTranslations("recipeTable");
   const tCategories = useTranslations("categories");
   const tSeasons = useTranslations("seasons");
+  const favoriteColumn = table.getColumn("is_favorite");
+  const favoritesOnly = favoriteColumn?.getFilterValue() === true;
 
   return (
     <div className="flex flex-col gap-3">
@@ -202,6 +206,24 @@ export function RecipeTableToolbar({
             <SelectItem value="lastEaten">{tTable("sortLastEaten")}</SelectItem>
           </SelectContent>
         </Select>
+
+        <Button
+          type="button"
+          variant={favoritesOnly ? "secondary" : "outline"}
+          aria-pressed={favoritesOnly}
+          onClick={() =>
+            favoriteColumn?.setFilterValue(favoritesOnly ? undefined : true)
+          }
+          className="h-9 px-3 font-normal"
+        >
+          <Heart
+            className={cn(
+              "h-4 w-4",
+              favoritesOnly && "fill-favorite text-favorite"
+            )}
+          />
+          {tTable("favorites")}
+        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

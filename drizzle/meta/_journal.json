@@ -57,6 +57,13 @@
       "when": 1798470852263,
       "tag": "0007_add_shopping_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798623686886,
+      "tag": "0008_add_recipe_favorite",
+      "breakpoints": true
     }
   ]
 }

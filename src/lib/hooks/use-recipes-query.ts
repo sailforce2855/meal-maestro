@@ -2,6 +2,7 @@ import {
   useQuery,
   useMutation,
   useQueryClient,
+  type QueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth-context";
@@ -129,6 +130,46 @@ export function useRecipeNutritionMutation() {
           },
       );
     },
+  });
+}
+
+function setFavoriteInCache(
+  queryClient: QueryClient,
+  id: string,
+  isFavorite: boolean,
+) {
+  queryClient.setQueryData<Recipe>(
+    recipeKeys.detail(id),
+    (old) => old && { ...old, is_favorite: isFavorite },
+  );
+  queryClient.setQueriesData<RecipesResponse>(
+    { queryKey: recipeKeys.all },
+    (old) =>
+      old && {
+        ...old,
+        recipes: old.recipes.map((recipe) =>
+          recipe.id === id ? { ...recipe, is_favorite: isFavorite } : recipe,
+        ),
+      },
+  );
+}
+
+/** Shows the heart right away and puts it back when saving fails. */
+export function useFavoriteMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isFavorite }: { id: string; isFavorite: boolean }) =>
+      recipeService.setFavorite(id, isFavorite),
+    onMutate: async ({ id, isFavorite }) => {
+      setFavoriteInCache(queryClient, id, isFavorite);
+      // A list that is still loading could bring back the old heart
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: recipeKeys.detail(id) }),
+        queryClient.cancelQueries({ queryKey: recipeKeys.all }),
+      ]);
+    },
+    onError: (_error, { id, isFavorite }) =>
+      setFavoriteInCache(queryClient, id, !isFavorite),
   });
 }
 

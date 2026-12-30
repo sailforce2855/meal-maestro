@@ -16,12 +16,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Recipe } from "@/types/recipe";
-import { useTranslations } from "next-intl";
 
 interface RecipeTableViewProps {
   table: TanStackTable<RecipeTableFeatures, Recipe>;
   columns: ColumnDef<RecipeTableFeatures, Recipe, unknown>[];
   loading?: boolean;
+  emptyText: string;
   clickedRecipeId: string | null;
   onRowMouseEnter: (recipeId: string) => void;
   onRowClick: (recipe: Recipe) => void;
@@ -31,12 +31,11 @@ export function RecipeTableView({
   table,
   columns,
   loading = false,
+  emptyText,
   clickedRecipeId,
   onRowMouseEnter,
   onRowClick,
 }: RecipeTableViewProps) {
-  const tTable = useTranslations("recipeTable");
-
   return (
     <div className="rounded-md border text-sm sm:text-base">
       <Table
@@ -116,7 +115,7 @@ export function RecipeTableView({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">
-                {tTable("noRecipesFound")}
+                {emptyText}
               </TableCell>
             </TableRow>
           )}

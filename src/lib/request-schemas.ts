@@ -275,3 +275,6 @@ export const MenuPatchBodySchema = MenuBodySchema.partial().refine(
   (body) => Object.keys(body).length > 0,
   "Nothing to update",
 );
+
+// PUT /api/recipes/[id]/favorite
+export const FavoriteBodySchema = z.object({ is_favorite: z.boolean() });

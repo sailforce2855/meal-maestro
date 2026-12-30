@@ -191,6 +191,7 @@ export interface Recipe {
   occasions?: OccasionType[];
   characteristics?: CharacteristicType[];
   last_eaten?: string;
+  is_favorite?: boolean;
   image_url?: string | null;
   image_metadata?: {
     originalSize: number;

@@ -45,6 +45,7 @@ import {
 } from "@/lib/hooks/use-recipes-query";
 import { toDateOnlyISOString } from "@/lib/utils";
 import { toast } from "sonner";
+import { FavoriteButton } from "./favorite-button";
 import { DateSelectionPopover } from "@/components/ui/date-selection-popover";
 import * as React from "react";
 
@@ -129,6 +130,18 @@ export function useRecipeColumns(): RecipeColumnsResult {
           />
         </div>
       ),
+      enableSorting: false,
+      enableHiding: false,
+    },
+    {
+      id: "is_favorite",
+      accessorFn: (recipe) => Boolean(recipe.is_favorite),
+      size: 50,
+      header: () => <span className="sr-only">{t("favorites")}</span>,
+      cell: ({ row }) => (
+        <FavoriteButton recipe={row.original} className="size-8" />
+      ),
+      filterFn: (row, id, value) => row.getValue(id) === value,
       enableSorting: false,
       enableHiding: false,
     },
