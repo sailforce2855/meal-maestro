@@ -84,6 +84,11 @@ Always order ingredients logically for cooking preparation:
 const DESCRIPTION_BLOCK = `DESCRIPTION: Write detailed step-by-step cooking instructions with times, temperatures, and techniques. Each step on separate line.
 Example: "1. Preheat oven to 350°F.\n2. Mix ingredients until combined.\n3. Bake 25-30 minutes until golden."`;
 
+const SECTIONS_BLOCK = `RECIPES WITH SECTIONS:
+- Put ALL steps in the instructions of the sections and leave description out; users do not see it when there are sections
+- NEVER drop a step from the source. General steps at the start (preheating, lining a tin, shared preparation) go at the beginning of the first section; assembling, baking, cooling and serving go at the end of the last section
+- Before answering, check that every step, time and temperature from the source is in a section`;
+
 const SOURCE_DETAILS_BLOCK = `SOURCE DETAILS:
 - Read the whole source, including headers, icons, side columns and footers
 - Fill reference, prep_time, total_time, pairing_wine and utensils when the source mentions them (e.g. "35 min", "wine advice", "you will need")
@@ -99,6 +104,7 @@ export const RECIPE_CREATION_QUALITY_PROMPT = [
   UNIT_CONVERSION_BLOCK,
   INGREDIENT_ORDERING_BLOCK,
   DESCRIPTION_BLOCK,
+  SECTIONS_BLOCK,
   SOURCE_DETAILS_BLOCK,
 ].join("\n\n");
 

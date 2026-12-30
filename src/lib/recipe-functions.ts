@@ -180,7 +180,7 @@ export function createRecipeFormFunction(
           sections: {
             type: "array",
             description:
-              "Optional sections if the recipe has multiple parts (e.g., sauce, filling). Each section should include its own ingredients and instructions.",
+              "Optional sections if the recipe has multiple parts (e.g., sauce, filling). Each section needs its own ingredients. Together the sections must contain EVERY step of the recipe, including preparation, assembling, baking and cooling.",
             items: {
               type: "object",
               properties: {
@@ -188,7 +188,7 @@ export function createRecipeFormFunction(
                 instructions: {
                   type: "string",
                   description:
-                    "Instructions specific to this section. Use clear, step-by-step guidance.",
+                    "Numbered steps for this section, each on its own line. General steps that come first, such as preheating the oven, start the first section. Final steps, such as assembling, baking and cooling, end the last section.",
                 },
                 ingredients: {
                   type: "array",
@@ -231,7 +231,7 @@ export function createRecipeFormFunction(
           description: {
             type: "string",
             description:
-              "REQUIRED: Detailed step-by-step cooking instructions with times, temperatures, and specific techniques. Must be comprehensive cooking directions, not just a brief summary.",
+              "Detailed step-by-step cooking instructions with times, temperatures, and specific techniques. REQUIRED for a recipe without sections. Omit when using sections: this text is then NOT shown, so all steps must be in the sections.",
           },
           category: {
             type: "string",

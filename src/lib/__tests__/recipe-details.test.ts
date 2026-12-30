@@ -1,5 +1,6 @@
 import { durationToMinutes, pickRecipeDetails } from "../recipe-details";
 import { createRecipeFormFunction, updateRecipeForm } from "../recipe-functions";
+import { SYSTEM_PROMPT } from "../chat-prompts";
 import { FormTransformerService } from "@/components/recipe-edit/services/form-transformer";
 import { RecipeCategory, type RecipeInput } from "@/types/recipe";
 
@@ -97,5 +98,19 @@ describe("recipe details from the AI", () => {
     expect(
       FormTransformerService.transformAIRecipeData(formUpdate, current)
     ).toMatchObject({ servings: 6, ...details });
+  });
+});
+
+describe("AI instructions for sections", () => {
+  it("asks for every step in the sections, since the description is not shown", () => {
+    expect(SYSTEM_PROMPT).toContain("Put ALL steps in the instructions of the sections");
+    const tool = createRecipeFormFunction() as unknown as {
+      function: {
+        parameters: { properties: Record<string, { description: string }> };
+      };
+    };
+    const { sections, description } = tool.function.parameters.properties;
+    expect(sections.description).toContain("EVERY step");
+    expect(description.description).toContain("Omit when using sections");
   });
 });
