@@ -27,6 +27,7 @@ import {
 import type { Recipe, RecipeInput } from "@/types/recipe";
 import { useTranslations, useLocale } from "next-intl";
 import { useAuth } from "@/lib/auth-context";
+import { isHeicFile } from "@/lib/heic";
 import { useImageCompression } from "@/hooks/use-image-compression";
 import { IMAGE_COMPRESSION_CONFIG } from "@/lib/image-compression-config";
 import type { ConversationStore } from "@/lib/conversation-store";
@@ -584,7 +585,9 @@ export function ChatInterface({
       setIsDragging(false);
 
       const files = Array.from(e.dataTransfer.files);
-      const imageFile = files.find((file) => file.type.startsWith("image/"));
+      const imageFile = files.find(
+        (file) => file.type.startsWith("image/") || isHeicFile(file)
+      );
 
       if (imageFile) {
         if (imageFile.size > IMAGE_COMPRESSION_CONFIG.MAX_FILE_SIZE_BYTES) {

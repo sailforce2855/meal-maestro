@@ -218,6 +218,8 @@
       "processingImage": "Processing image...",
       "removingImage": "Removing image...",
       "invalidFileType": "Invalid file type",
+      "supportedFormats": "Choose a photo in JPEG, PNG, WebP, GIF or HEIC (iPhone).",
+      "maxFileSize": "Choose a photo of up to 20 MB.",
       "fileTooLarge": "File too large",
       "uploadFailed": "Upload failed",
       "deleteFailed": "Delete failed",

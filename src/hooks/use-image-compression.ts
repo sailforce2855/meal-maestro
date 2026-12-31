@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
+import { IMAGE_COMPRESSION_CONFIG } from '@/lib/image-compression-config';
 import { compressImage, type CompressionResult } from '@/lib/client-image-compression';
+import { convertHeicToJpeg } from '@/lib/heic';
 import { validateImageFile, formatFileSize } from '@/lib/file-utils';
 
 export interface UseImageCompressionState {
@@ -23,10 +25,20 @@ export function useImageCompression(): UseImageCompressionState & UseImageCompre
   const [isCompressing, setIsCompressing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleImageSelect = useCallback(async (file: File) => {
+  const handleImageSelect = useCallback(async (selectedFile: File) => {
     setIsCompressing(true);
     setError(null);
-    
+
+    let file: File;
+    try {
+      file = await convertHeicToJpeg(selectedFile);
+    } catch (conversionError) {
+      console.error('HEIC conversion failed:', conversionError);
+      setError(IMAGE_COMPRESSION_CONFIG.ERROR_MESSAGES.LOAD_FAILED);
+      setIsCompressing(false);
+      return;
+    }
+
     try {
       // Validate the file first
       const validation = validateImageFile(file);

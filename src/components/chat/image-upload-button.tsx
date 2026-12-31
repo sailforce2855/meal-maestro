@@ -6,6 +6,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Camera, Upload, ChevronDown, Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { validateImageFile } from "@/lib/file-utils";
+import { HEIC_ACCEPT, isHeicFile } from "@/lib/heic";
+
+const ACCEPT = `image/*,${HEIC_ACCEPT}`;
 
 interface ImageUploadButtonProps {
   onImageSelect: (file: File) => void;
@@ -30,7 +33,7 @@ export function ImageUploadButton({
     if (file) {
       // Validate file using shared validation logic
       const validation = validateImageFile(file);
-      if (!validation.isValid) {
+      if (!validation.isValid && !isHeicFile(file)) {
         alert(validation.error);
         return;
       }
@@ -107,7 +110,7 @@ export function ImageUploadButton({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept={ACCEPT}
             onChange={handleFileSelect}
             className="hidden"
           />
@@ -116,7 +119,7 @@ export function ImageUploadButton({
           <input
             ref={cameraInputRef}
             type="file"
-            accept="image/*"
+            accept={ACCEPT}
             capture="environment" // Use back camera by default
             onChange={handleFileSelect}
             className="hidden"
@@ -140,7 +143,7 @@ export function ImageUploadButton({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept={ACCEPT}
             onChange={handleFileSelect}
             className="hidden"
           />
@@ -188,7 +191,7 @@ export function ImageUploadButton({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={ACCEPT}
           onChange={handleFileSelect}
           className="hidden"
         />
@@ -197,7 +200,7 @@ export function ImageUploadButton({
         <input
           ref={cameraInputRef}
           type="file"
-          accept="image/*"
+          accept={ACCEPT}
           capture="environment" // Use back camera by default
           onChange={handleFileSelect}
           className="hidden"
@@ -220,7 +223,7 @@ export function ImageUploadButton({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={ACCEPT}
           onChange={handleFileSelect}
           className="hidden"
         />

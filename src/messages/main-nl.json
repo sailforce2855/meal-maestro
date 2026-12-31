@@ -218,6 +218,8 @@
       "processingImage": "Afbeelding verwerken...",
       "removingImage": "Afbeelding verwijderen...",
       "invalidFileType": "Ongeldig bestandstype",
+      "supportedFormats": "Kies een foto in JPEG, PNG, WebP, GIF of HEIC (iPhone).",
+      "maxFileSize": "Kies een foto van maximaal 20 MB.",
       "fileTooLarge": "Bestand te groot",
       "uploadFailed": "Uploaden mislukt",
       "deleteFailed": "Verwijderen mislukt",

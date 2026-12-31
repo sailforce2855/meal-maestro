@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Camera, Upload, X, Loader2, Edit3 } from "lucide-react";
 import Image from "next/image";
+import { isValidImageFormat } from "@/lib/file-utils";
 import { IMAGE_COMPRESSION_CONFIG } from "@/lib/image-compression-config";
+import { convertHeicToJpeg, HEIC_ACCEPT, isHeicFile } from "@/lib/heic";
 import { useTranslations } from "next-intl";
 import {
   Drawer,
@@ -49,9 +51,9 @@ export function RecipeImageUpload({
     event.target.value = '';
 
     // Validate file type
-    if (!IMAGE_COMPRESSION_CONFIG.SUPPORTED_FORMATS.includes(file.type as typeof IMAGE_COMPRESSION_CONFIG.SUPPORTED_FORMATS[number])) {
+    if (!isHeicFile(file) && !isValidImageFormat(file)) {
       toast.error(t("invalidFileType"), {
-        description: IMAGE_COMPRESSION_CONFIG.ERROR_MESSAGES.UNSUPPORTED_FORMAT,
+        description: t("supportedFormats"),
       });
       return;
     }
@@ -59,7 +61,7 @@ export function RecipeImageUpload({
     // Validate file size
     if (file.size > IMAGE_COMPRESSION_CONFIG.MAX_FILE_SIZE_BYTES) {
       toast.error(t("fileTooLarge"), {
-        description: IMAGE_COMPRESSION_CONFIG.ERROR_MESSAGES.FILE_TOO_LARGE,
+        description: t("maxFileSize"),
       });
       return;
     }
@@ -68,7 +70,7 @@ export function RecipeImageUpload({
 
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', await convertHeicToJpeg(file));
 
       const response = await fetch(`/api/recipes/${recipeId}/image`, {
         method: 'POST',
@@ -137,7 +139,7 @@ export function RecipeImageUpload({
       <input
         ref={fileInputRef}
         type="file"
-        accept={IMAGE_COMPRESSION_CONFIG.SUPPORTED_FORMATS.join(',')}
+        accept={[...IMAGE_COMPRESSION_CONFIG.SUPPORTED_FORMATS, HEIC_ACCEPT].join(',')}
         onChange={handleFileChange}
         className="hidden"
       />
