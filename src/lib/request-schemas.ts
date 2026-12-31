@@ -121,6 +121,47 @@ const ConversationMessageSchema = z.object({
   tool_call_id: z.string().optional(),
 });
 
+const ChatIngredientSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+  amount: z.number().nullish(),
+  unit: z.string().nullish(),
+  notes: z.string().nullish(),
+  purchase: z.string().nullish(),
+});
+
+// The user's personal notes are not listed, so they never reach the AI
+const ChatFormStateSchema = z.object({
+  title: z.string().nullish(),
+  ingredients: z.array(ChatIngredientSchema).nullish(),
+  sections: z
+    .array(
+      z.object({
+        title: z.string(),
+        instructions: z.string().nullish(),
+        ingredients: z.array(ChatIngredientSchema),
+      }),
+    )
+    .nullish(),
+  servings: z.number().nullish(),
+  description: z.string().nullish(),
+  category: z.string().nullish(),
+  tags: z.array(z.string()).nullish(),
+  season: z.string().nullish(),
+  cuisine: z.string().nullish(),
+  diet_types: z.array(z.string()).nullish(),
+  cooking_methods: z.array(z.string()).nullish(),
+  dish_types: z.array(z.string()).nullish(),
+  proteins: z.array(z.string()).nullish(),
+  occasions: z.array(z.string()).nullish(),
+  characteristics: z.array(z.string()).nullish(),
+  reference: z.string().nullish(),
+  prep_time: z.number().nullish(),
+  total_time: z.number().nullish(),
+  pairing_wine: z.string().nullish(),
+  utensils: z.array(z.string()).nullish(),
+});
+
 export const ChatBodySchema = z.object({
   message: z.string().optional().default(""),
   conversation_history: z.array(ConversationMessageSchema).optional().default([]),
@@ -136,28 +177,7 @@ export const ChatBodySchema = z.object({
   locale: z.string().optional(),
   context: z
     .object({
-      current_form_state: z
-        .object({
-          title: z.string().optional(),
-          ingredients: z
-            .array(
-              z.object({
-                id: z.string(),
-                name: z.string(),
-                amount: z.number().nullable().optional(),
-                unit: z.string().nullable().optional(),
-                notes: z.string().optional(),
-                purchase: z.string().optional(),
-              }),
-            )
-            .optional(),
-          servings: z.number().optional(),
-          description: z.string().optional(),
-          category: z.string().optional(),
-          tags: z.array(z.string()).optional(),
-          season: z.string().optional(),
-        })
-        .optional(),
+      current_form_state: ChatFormStateSchema.optional(),
       selected_recipe: z
         .object({
           id: z.string(),

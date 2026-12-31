@@ -12,6 +12,11 @@ import {
   FunctionCallResult,
 } from "./function-call-processor";
 import { ChatResponseFormatter, ChatResponse } from "./chat-response-formatter";
+import {
+  FIND_SAVED_RECIPE,
+  findSavedRecipeFunction,
+  lookUpSavedRecipe,
+} from "./saved-recipe-lookup";
 import { db } from "@/db";
 import { userProfiles, customUnits } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -67,6 +72,9 @@ const customUnitsCache = new CustomUnitsCacheManager();
 setInterval(() => {
   customUnitsCache.cleanup();
 }, 10 * 60 * 1000);
+
+/** Enough for a combination of two recipes and one better guess at a title. */
+const MAX_LOOKUPS = 3;
 
 export interface ChatRequest {
   message: string;
@@ -276,6 +284,38 @@ export class RecipeChatService {
     return { hasUrl, hasAdditionalContent, additionalContent };
   }
 
+  /** Asks the AI, within the monthly limit, and records what it cost. */
+  private async askAI(
+    messages: Parameters<typeof createChatCompletion>[0],
+    tools: Parameters<typeof createChatCompletion>[1],
+    toolChoice?: Parameters<typeof createChatCompletion>[2]
+  ) {
+    await usageLimitService.assertWithinMonthlyLimit(this.userId);
+    const { completion, usage } = await createChatCompletion(
+      messages,
+      tools,
+      toolChoice
+    );
+    const usageLog = await usageTrackingService.logUsage(
+      this.userId,
+      "/api/recipes/chat",
+      usage
+    );
+
+    if (!usageLog.success) {
+      console.warn(
+        "🟡 [RecipeChatService] Failed to log usage:",
+        usageLog.error
+      );
+    } else if (usageLog.limitReached) {
+      throw new MonthlySpendLimitError(
+        MONTHLY_SPEND_CAP_USD,
+        usageLog.summary?.totalCost ?? usageLog.cost ?? MONTHLY_SPEND_CAP_USD
+      );
+    }
+    return completion;
+  }
+
   async processMessage(request: ChatRequest): Promise<ChatResponse> {
     const { message, conversation_history = [], images, context } = request;
 
@@ -295,40 +335,56 @@ export class RecipeChatService {
       throw new Error("Failed to initialize conversation builder");
     }
 
-    const chatMessages = this.conversationBuilder.buildMessages(
+    let chatMessages = this.conversationBuilder.buildMessages(
       message,
       conversation_history,
       context,
       images
     );
 
-    // Create completion with function calling and usage tracking
-    await usageLimitService.assertWithinMonthlyLimit(this.userId);
-
-    const { completion, usage } = await createChatCompletion(
-      chatMessages,
+    const formTools =
       FunctionCallProcessor.getAvailableFunctions(
         this.unitPreference,
         this.customUnitsData
-      )
-    );
+      ) ?? [];
+    let completion = await this.askAI(chatMessages, [
+      ...formTools,
+      findSavedRecipeFunction,
+    ]);
 
-    // Log usage for cost tracking and outlier detection
-    const usageLog = await usageTrackingService.logUsage(
-      this.userId,
-      "/api/recipes/chat",
-      usage
-    );
-
-    if (!usageLog.success) {
-      console.warn(
-        "🟡 [RecipeChatService] Failed to log usage:",
-        usageLog.error
+    // The AI may first read saved recipes before it answers or fills the form
+    for (let lookup = 1; lookup <= MAX_LOOKUPS; lookup++) {
+      const reply = completion.choices[0].message;
+      const isLookup = reply.tool_calls?.some(
+        (call) =>
+          call.type === "function" && call.function.name === FIND_SAVED_RECIPE
       );
-    } else if (usageLog.limitReached) {
-      throw new MonthlySpendLimitError(
-        MONTHLY_SPEND_CAP_USD,
-        usageLog.summary?.totalCost ?? usageLog.cost ?? MONTHLY_SPEND_CAP_USD
+      if (!reply.tool_calls || !isLookup) break;
+
+      const results = await Promise.all(
+        reply.tool_calls.map(async (call) => ({
+          role: "tool" as const,
+          tool_call_id: call.id,
+          content:
+            call.type === "function" && call.function.name === FIND_SAVED_RECIPE
+              ? await lookUpSavedRecipe(this.userId, call.function.arguments)
+              : "Not done yet. Read the saved recipe first and then call this again.",
+        }))
+      );
+      chatMessages = [
+        ...chatMessages,
+        {
+          role: "assistant",
+          content: reply.content,
+          tool_calls: reply.tool_calls,
+        },
+        ...results,
+      ];
+      completion = await this.askAI(
+        chatMessages,
+        lookup < MAX_LOOKUPS
+          ? [...formTools, findSavedRecipeFunction]
+          : formTools
       );
     }
 
@@ -347,17 +403,22 @@ export class RecipeChatService {
             message
           );
 
+          // Without the contents the AI would guess what it has just filled in
+          const filledForm =
+            toolCall.type === "function" &&
+            toolCall.function.name === "update_recipe_form"
+              ? `\n\nThe form now contains:\n${toolCall.function.arguments}`
+              : "";
+
           const followUpMessages = [
             ...chatMessages,
             {
               role: "user" as const,
-              content: followUpPrompt,
+              content: followUpPrompt + filledForm,
             },
           ];
 
-          await usageLimitService.assertWithinMonthlyLimit(this.userId);
-
-          const { completion: secondCompletion } = await createChatCompletion(
+          const secondCompletion = await this.askAI(
             followUpMessages,
             [],
             "none"
@@ -408,9 +469,7 @@ export class RecipeChatService {
             },
           ];
 
-          await usageLimitService.assertWithinMonthlyLimit(this.userId);
-
-          const { completion: secondCompletion } = await createChatCompletion(
+          const secondCompletion = await this.askAI(
             followUpMessages,
             [],
             "none"

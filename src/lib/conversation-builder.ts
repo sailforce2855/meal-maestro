@@ -5,6 +5,7 @@ import {
   getLanguageInstruction,
   getUnitPreferenceInstruction,
 } from "./chat-prompts";
+import { describeRecipe, type TextRecipe } from "./recipe-text";
 import enMessages from "../messages/en";
 import nlMessages from "../messages/nl";
 
@@ -37,7 +38,7 @@ export interface FormUpdate {
 }
 
 export interface ChatContext {
-  current_form_state?: FormUpdate;
+  current_form_state?: TextRecipe;
   selected_recipe?: {
     id: string;
     title: string;
@@ -190,62 +191,19 @@ export class ConversationBuilder {
   }
 
   private buildFormContextMessage(
-    formState: FormUpdate,
+    formState: TextRecipe,
     skipDefaults: boolean = false
   ): string | null {
-    const formContextParts: string[] = [];
-
-    if (formState.title) formContextParts.push(`Title: "${formState.title}"`);
-
-    // Skip default values on initial AI context to prevent bias
-    if (
-      formState.category &&
-      (!skipDefaults || formState.category !== "main-course")
-    ) {
-      formContextParts.push(`Category: ${formState.category}`);
-    }
-
-    if (formState.servings && (!skipDefaults || formState.servings !== 4)) {
-      formContextParts.push(`Servings: ${formState.servings}`);
-    }
-
-    if (formState.ingredients && formState.ingredients.length > 0) {
-      // Skip empty default ingredient
-      const nonEmptyIngredients = formState.ingredients.filter((ing) =>
-        ing.name?.trim()
-      );
-      if (nonEmptyIngredients.length > 0) {
-        const ingredientList = nonEmptyIngredients
-          .map((ing) =>
-            `${ing.amount || ""} ${ing.unit || ""} ${ing.name}`.trim()
-          )
-          .join(", ");
-        formContextParts.push(`Ingredients: ${ingredientList}`);
-      }
-    }
-
-    if (formState.description) {
-      const truncatedDescription =
-        formState.description.length > 100
-          ? `${formState.description.slice(0, 100)}...`
-          : formState.description;
-      formContextParts.push(`Instructions: ${truncatedDescription}`);
-    }
-
-    if (formState.tags && formState.tags.length > 0) {
-      formContextParts.push(`Tags: ${formState.tags.join(", ")}`);
-    }
-
-    if (
-      formState.season &&
-      (!skipDefaults || formState.season !== "year-round")
-    ) {
-      formContextParts.push(`Season: ${formState.season}`);
-    }
-
-    return formContextParts.length > 0
-      ? `Current form state: ${formContextParts.join("; ")}`
-      : null;
+    // Default values in a new form say nothing about the recipe
+    const text = describeRecipe({
+      ...formState,
+      ...(skipDefaults && {
+        category: formState.category === "main-course" ? null : formState.category,
+        servings: formState.servings === 4 ? null : formState.servings,
+        season: formState.season === "year-round" ? null : formState.season,
+      }),
+    });
+    return text ? `Current form state:\n${text}` : null;
   }
 
   private buildRecipeContextMessage(

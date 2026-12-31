@@ -118,6 +118,12 @@ vi.mock("../openai-service", () => ({
   createChatCompletion: vi.fn(),
 }));
 
+vi.mock("../saved-recipe-lookup", () => ({
+  FIND_SAVED_RECIPE: "find_saved_recipe",
+  findSavedRecipeFunction: "find tool",
+  lookUpSavedRecipe: vi.fn(),
+}));
+
 // ---------------------------------------------------------------------------
 // Imports (after all mocks are declared)
 // ---------------------------------------------------------------------------
@@ -135,6 +141,7 @@ import {
   MonthlySpendLimitError,
 } from "../usage-limit-service";
 import { createChatCompletion } from "../openai-service";
+import { lookUpSavedRecipe } from "../saved-recipe-lookup";
 import * as dbModule from "@/db";
 
 // ---------------------------------------------------------------------------
@@ -432,7 +439,7 @@ describe("RecipeChatService", () => {
       },
     });
 
-    logUsageMock.mockResolvedValueOnce({ success: true, limitReached: false });
+    logUsageMock.mockResolvedValue({ success: true, limitReached: false });
 
     processorMocks.processFunctionCall.mockResolvedValueOnce({
       functionResult: {
@@ -478,6 +485,69 @@ describe("RecipeChatService", () => {
       { function: "update_recipe_form", result: { title: "Filled" } }
     );
     expect(result).toEqual(formattedResponse);
+  });
+
+  describe("saved recipes", () => {
+    const find = (id: string, title: string) => ({
+      id,
+      type: "function",
+      function: { name: "find_saved_recipe", arguments: `{"title":"${title}"}` },
+    });
+    const reply = (content: string | null, tool_calls?: unknown[]) => ({
+      completion: { choices: [{ message: { content, tool_calls } }] },
+      usage: { model: "gpt-test", promptTokens: 1, completionTokens: 1, totalTokens: 2 },
+    });
+
+    beforeEach(() => {
+      builderMocks.buildMessages.mockReturnValue([{ role: "user", content: "Variant" }]);
+      getAvailableFunctionsMock.mockReturnValue(["form tool"]);
+      logUsageMock.mockResolvedValue({ success: true, limitReached: false });
+      vi.mocked(lookUpSavedRecipe).mockResolvedValue("The saved recipe: Broodjes");
+    });
+
+    it("reads the recipe before the form is filled and counts every call", async () => {
+      const update = {
+        id: "2",
+        type: "function",
+        function: { name: "update_recipe_form", arguments: '{"title":"Variant"}' },
+      };
+      createChatCompletionMock
+        .mockResolvedValueOnce(reply(null, [find("1", "Broodjes")]))
+        .mockResolvedValueOnce(reply("Klaar", [update]));
+      processorMocks.processFunctionCall.mockResolvedValueOnce({
+        functionResult: { function: "update_recipe_form" },
+        responseContent: "Klaar",
+      });
+
+      await new RecipeChatService("user-123").processMessage({ message: "Variant" });
+
+      expect(lookUpSavedRecipe).toHaveBeenCalledWith("user-123", '{"title":"Broodjes"}');
+      expect(createChatCompletionMock.mock.calls[1][0]).toEqual([
+        { role: "user", content: "Variant" },
+        { role: "assistant", content: null, tool_calls: [find("1", "Broodjes")] },
+        { role: "tool", tool_call_id: "1", content: "The saved recipe: Broodjes" },
+      ]);
+      expect(processFunctionCallMock.mock.calls[0][0]).toBe(update);
+      expect(logUsageMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("stops offering the lookup when the AI keeps searching", async () => {
+      createChatCompletionMock
+        .mockResolvedValueOnce(reply(null, [find("1", "a")]))
+        .mockResolvedValueOnce(reply(null, [find("2", "b")]))
+        .mockResolvedValueOnce(reply(null, [find("3", "c")]))
+        .mockResolvedValueOnce(reply("Niet gevonden"));
+
+      await new RecipeChatService("user-123").processMessage({ message: "Variant" });
+
+      expect(createChatCompletionMock.mock.calls.map((call) => call[1])).toEqual([
+        ["form tool", "find tool"],
+        ["form tool", "find tool"],
+        ["form tool", "find tool"],
+        ["form tool"],
+      ]);
+      expect(formatterMocks.formatResponse.mock.calls[0][0]).toBe("Niet gevonden");
+    });
   });
 
   it("appends follow-up answer for mixed URL requests", async () => {
@@ -532,7 +602,7 @@ describe("RecipeChatService", () => {
       },
     });
 
-    logUsageMock.mockResolvedValueOnce({ success: true, limitReached: false });
+    logUsageMock.mockResolvedValue({ success: true, limitReached: false });
 
     processorMocks.processFunctionCall.mockResolvedValueOnce({
       functionResult: {

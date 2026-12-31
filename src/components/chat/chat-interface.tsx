@@ -24,7 +24,7 @@ import {
   Settings,
   RotateCcw,
 } from "lucide-react";
-import { Recipe } from "@/types/recipe";
+import type { Recipe, RecipeInput } from "@/types/recipe";
 import { useTranslations, useLocale } from "next-intl";
 import { useAuth } from "@/lib/auth-context";
 import { useImageCompression } from "@/hooks/use-image-compression";
@@ -51,22 +51,7 @@ interface ChatResponse {
 }
 
 interface RequestContext {
-  current_form_state?: {
-    title?: string;
-    ingredients?: Array<{
-      id: string;
-      name: string;
-      amount?: number | null;
-      unit?: string | null;
-      notes?: string;
-      purchase?: string;
-    }>;
-    servings?: number;
-    description?: string;
-    category?: string;
-    tags?: string[];
-    season?: string;
-  };
+  current_form_state?: Partial<RecipeInput>;
   selected_recipe?: {
     id: string;
     title: string;
@@ -87,22 +72,7 @@ interface RequestContext {
 interface ChatInterfaceProps {
   selectedRecipe?: Recipe;
   onRecipeGenerated?: (recipeData: unknown) => void;
-  currentFormState?: {
-    title?: string;
-    ingredients?: Array<{
-      id: string;
-      name: string;
-      amount?: number | null;
-      unit?: string | null;
-      notes?: string;
-      purchase?: string;
-    }>;
-    servings?: number;
-    description?: string;
-    category?: string;
-    tags?: string[];
-    season?: string;
-  };
+  currentFormState?: Partial<RecipeInput>;
   isDesktopSidebar?: boolean;
   enableManualReset?: boolean;
   conversationId?: string;

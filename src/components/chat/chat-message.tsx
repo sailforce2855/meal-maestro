@@ -15,6 +15,15 @@ interface ChatMessageProps {
   imageUrl?: string;
 }
 
+/** The AI writes **bold** text; the rest of its answer is shown as it is. */
+function renderBold(text: string) {
+  return text
+    .split(/\*\*(\S(?:[^*\n]*\S)?)\*\*/)
+    .map((part, index) =>
+      index % 2 ? <strong key={index}>{part}</strong> : part
+    );
+}
+
 export function ChatMessage({ role, content, timestamp, userProfile, locale, imageUrl }: ChatMessageProps) {
   const isUser = role === 'user';
   
@@ -54,7 +63,9 @@ export function ChatMessage({ role, content, timestamp, userProfile, locale, ima
             </div>
           )}
           {content && (
-            <div className="whitespace-pre-wrap text-sm">{content}</div>
+            <div className="whitespace-pre-wrap text-sm">
+              {isUser ? content : renderBold(content)}
+            </div>
           )}
           <div className={`text-xs mt-1 text-right ${
             isUser 
