@@ -346,10 +346,10 @@ export function RecipeDetailView({
       <Card className="mb-8 print:shadow-none print:border">
         <CardContent className="p-4 md:px-8 md:py-6 lg:px-12 lg:py-8">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 print:grid-cols-1">
-            <div className="order-2 lg:order-1 space-y-6 lg:col-span-2">
+            <div className="order-2 min-w-0 lg:order-1 space-y-6 lg:col-span-2">
               <div>
                 <div className="mb-3 flex items-start justify-between gap-3">
-                  <CardTitle className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                  <CardTitle className="min-w-0 hyphens-auto wrap-break-word text-2xl sm:text-3xl xl:text-4xl font-bold leading-tight">
                     {recipe.title}
                   </CardTitle>
                   <FavoriteButton
