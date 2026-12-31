@@ -51,7 +51,7 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
     "artisjok artisjokken avocado gember taro cress tuinkers peterselie munt " +
     "bladpeterselie basilicum koriander dille bieslook dragon tijm rozemarijn " +
     "salie salieblaadjes kervel eetbare_bloemen spaanse_peper jalapeno jalepeno " +
-    "zilveruitjes muntblaadjes mosterdcress bonen",
+    "zilveruitjes muntblaadjes mosterdcress bonen winterpeen waspeen",
   fruit:
     "appel appels peer peren banaan bananen citroen limoen sinaasappel " +
     "mandarijn grapefruit mango kiwi ananas meloen druif druiven aardbei " +
@@ -89,7 +89,7 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
     "poedersuiker basterdsuiker bloesemsuiker geleisuiker vanillesuiker " +
     "maizena maïzena gelatine glucose vanille amandelextract biscuitdeeg " +
     "bladerdeeg deeg taart klopfix psyllium cacao cacaopoeder nougatine " +
-    "vlaaifruit vlaai_fruit bladgoud blini kikkererwtenwafels pannenkoekenmix",
+    "vlaaifruit vlaai_fruit bladgoud blini kikkererwtenwafels pannenkoekenmix maanzaad",
   snacks:
     "chips borrelnoot borrelnootjes noot noten nootjes cashew amandel amandelen " +
     "pinda pinda's pistache walnoot pijnboompitten olijven toast toastjes " +
@@ -104,7 +104,7 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
     "bonitovlokken dashi dahsi dahsi_poeder sushi_azijn kokosmelk kokoscream kokos_cream kokosroom " +
     "currypasta sambal kroepoek noedels mie mihoen udon ramen sesamolie " +
     "sesamzaadjes sesamzaad vissaus oestersaus hoisin tofu tempeh pandanblad " +
-    "pandan kleefrijst citroengras tahoe",
+    "pandan kleefrijst citroengras tahoe betelblad betelbladeren",
   soups:
     "soep bouillon fond wildfond saus tomatensaus tomatenpuree pasata passata " +
     "ketchup mayonaise mosterd dijonmosterd mostarda azijn wijnazijn " +
@@ -116,14 +116,14 @@ const KEYWORDS: Partial<Record<ShoppingCategory, string>> = {
     "laurierblaadjes saffraan venkelzaad kruidnagel curry kerrie harissa " +
     "rozenharissa pesto kappertjes ansjovis anjovis kikkererwten linzen " +
     "kidneybonen bruine_bonen witte_bonen roze_bonen augurk geroosterde_paprika " +
-    "geroosterde_rode_paprika",
+    "geroosterde_rode_paprika tabasco steranijs gemberpoeder peperbessen",
   sweets:
     "koek koekjes chocolade chocoladelint chocola snoep drop bonbon marsepein " +
-    "speculaas speculaasjes amaretti stroopwafel lange_vingers oaties",
+    "speculaas speculaasjes amaretti stroopwafel lange_vingers oaties macarons",
   breakfast:
     "havermout muesli cruesli granola cornflakes jam honing pindakaas " +
     "hagelslag stroop siroop gembersiroop appelstroop lemoncurd chocopasta " +
-    "kokossnippers",
+    "kokossnippers havervlokken",
   bars: "rozijnen dadel dadels medjouldadels mueslireep fruitreep rijstwafel",
   frozen: "diepvries ijs roomijs ijsblokjes vissticks frites patat",
   coffee: "koffie espresso cappuccino thee",
