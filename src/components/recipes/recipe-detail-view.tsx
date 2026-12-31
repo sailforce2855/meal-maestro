@@ -646,7 +646,8 @@ export function RecipeDetailView({
                         ) : null}
                         <div className="h-px w-full bg-muted" />
                       </div>
-                      {renderIngredientList(section.ingredients)}
+                      {section.ingredients.length > 0 &&
+                        renderIngredientList(section.ingredients)}
                     </div>
 
                     <div className="lg:col-span-5">
@@ -688,7 +689,9 @@ export function RecipeDetailView({
 
               {hasSections ? (
                 <div className="space-y-5">
-                  {displayRecipe.sections?.map((section, index) => (
+                  {displayRecipe.sections
+                    ?.filter((section) => section.ingredients.length > 0)
+                    .map((section, index) => (
                     <div
                       key={section.id || index}
                       className="space-y-2 print:break-inside-avoid"

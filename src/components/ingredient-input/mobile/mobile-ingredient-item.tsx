@@ -16,7 +16,6 @@ interface MobileIngredientItemProps {
   onUnitSelect: (id: string, unit: string) => void;
   onUpdate: (id: string, updates: Partial<RecipeIngredient>) => void;
   onRemove: (id: string) => void;
-  ingredientsLength: number;
   t: (key: string, values?: Record<string, string | number>) => string;
   getStepSizeForUnit: (unit: string | null) => number;
 }
@@ -29,7 +28,6 @@ export function MobileIngredientItem({
   onUnitSelect,
   onUpdate,
   onRemove,
-  ingredientsLength,
   t,
   getStepSizeForUnit,
 }: MobileIngredientItemProps) {
@@ -140,18 +138,16 @@ export function MobileIngredientItem({
             />
           </div>
           <div className="flex-1"></div>
-          {ingredientsLength > 1 && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onRemove(ingredient.id)}
-              disabled={disabled}
-              className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
-            >
-              <X className="h-3 w-3" />
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onRemove(ingredient.id)}
+            disabled={disabled}
+            className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
+          >
+            <X className="h-3 w-3" />
+          </Button>
         </div>
 
         {/* Row 2: Ingredient Name (full width) */}

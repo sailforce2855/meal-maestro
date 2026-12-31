@@ -108,12 +108,7 @@ function validateIngredientsList(
   errors: string[],
   contextLabel: string
 ) {
-  if (!ingredients || ingredients.length === 0) {
-    errors.push(`${contextLabel} must include at least one ingredient`);
-    return;
-  }
-
-  ingredients.forEach((ingredient, index) => {
+  ingredients?.forEach((ingredient, index) => {
     const ingredientLabel =
       contextLabel === "Ingredient"
         ? "Ingredient"
@@ -136,6 +131,11 @@ function validateIngredientsList(
 }
 
 function validateSections(sections: RecipeSection[], errors: string[]) {
+  // A section may consist of steps only, such as serving
+  if (!sections.some((section) => section.ingredients?.length)) {
+    errors.push("At least one ingredient is required");
+  }
+
   sections.forEach((section, index) => {
     const sectionLabel = `Section ${index + 1}`;
     if (!section.title || section.title.trim().length === 0) {

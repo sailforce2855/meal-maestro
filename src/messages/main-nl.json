@@ -636,7 +636,8 @@
     "unitHeader": "Eenheid",
     "ingredientHeader": "Ingrediënt",
     "notesHeader": "Notities",
-    "addIngredient": "Ingrediënt Toevoegen"
+    "addIngredient": "Ingrediënt Toevoegen",
+    "empty": "Geen ingrediënten"
   },
   "units": {
     "g": "g",

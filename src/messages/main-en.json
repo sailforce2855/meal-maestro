@@ -635,7 +635,8 @@
     "unitHeader": "Unit",
     "ingredientHeader": "Ingredient",
     "notesHeader": "Notes",
-    "addIngredient": "Add Ingredient"
+    "addIngredient": "Add Ingredient",
+    "empty": "No ingredients"
   },
   "units": {
     "g": "g",

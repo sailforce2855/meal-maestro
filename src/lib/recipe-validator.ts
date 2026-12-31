@@ -145,6 +145,11 @@ export class RecipeValidator {
     sections: RecipeSection[],
     errors: string[],
   ): RecipeSection[] {
+    // A section may consist of steps only, such as serving
+    if (!sections.some((section) => section.ingredients?.length)) {
+      errors.push("At least one ingredient is required");
+    }
+
     return sections.map((section, index) => {
       if (!section.id) {
         errors.push(`Section ${index + 1} is missing an id`);
@@ -155,12 +160,7 @@ export class RecipeValidator {
       if (!section.instructions || !section.instructions.trim()) {
         errors.push(`Section ${index + 1} instructions are required`);
       }
-      if (
-        !Array.isArray(section.ingredients) ||
-        section.ingredients.length === 0
-      ) {
-        errors.push(`Section ${index + 1} must include at least one ingredient`);
-      } else {
+      if (Array.isArray(section.ingredients)) {
         section.ingredients.forEach(
           (ingredient: RecipeIngredient, ingredientIndex: number) => {
             if (!ingredient.id || !ingredient.name) {

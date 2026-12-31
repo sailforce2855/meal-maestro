@@ -59,7 +59,7 @@ function StructuredIngredientInputComponent({
     >
       <div className="space-y-4">
         {ingredients.length === 0 ? (
-          <EmptyState message='No ingredients added yet. Click "Add Ingredient" to get started.' />
+          <EmptyState message={t("empty")} />
         ) : (
           <SortableContext items={sortableIds} strategy={strategy}>
             {!isMobile ? (
@@ -75,7 +75,6 @@ function StructuredIngredientInputComponent({
                     onUnitSelect={handleUnitSelect}
                     onUpdate={updateIngredient}
                     onRemove={removeIngredient}
-                    ingredientsLength={ingredients.length}
                     t={t}
                     getStepSizeForUnit={getStepSizeForUnit}
                   />
@@ -94,7 +93,6 @@ function StructuredIngredientInputComponent({
                     onUnitSelect={handleUnitSelect}
                     onUpdate={updateIngredient}
                     onRemove={removeIngredient}
-                    ingredientsLength={ingredients.length}
                     t={t}
                     getStepSizeForUnit={getStepSizeForUnit}
                   />
@@ -120,7 +118,6 @@ function StructuredIngredientInputComponent({
               onUnitSelect={() => {}}
               onUpdate={() => {}}
               onRemove={() => {}}
-              ingredientsLength={ingredients.length}
               t={t}
               getStepSizeForUnit={getStepSizeForUnit}
             />
@@ -135,7 +132,6 @@ function StructuredIngredientInputComponent({
               onUnitSelect={() => {}}
               onUpdate={() => {}}
               onRemove={() => {}}
-              ingredientsLength={ingredients.length}
               t={t}
               getStepSizeForUnit={getStepSizeForUnit}
             />

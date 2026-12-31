@@ -76,6 +76,28 @@ function toSectioned(formData: RecipeInput, defaultTitle: string): RecipeInput {
   };
 }
 
+/** An ingredient row that was added but never filled in. */
+function isBlankIngredient(ingredient: RecipeIngredient): boolean {
+  const { name, amount, notes, purchase } = ingredient;
+  return !name.trim() && !amount && !notes?.trim() && !purchase?.trim();
+}
+
+function withoutBlankIngredients(formData: RecipeInput): RecipeInput {
+  const clean = (ingredients: RecipeIngredient[]) =>
+    ingredients.filter((ingredient) => !isBlankIngredient(ingredient));
+  const sections = formData.sections?.map((section) => ({
+    ...section,
+    ingredients: clean(section.ingredients),
+  }));
+  return {
+    ...formData,
+    sections,
+    ingredients: sections?.length
+      ? sections.flatMap((section) => section.ingredients)
+      : clean(formData.ingredients),
+  };
+}
+
 function joinInstructions(sections: RecipeSection[] | null | undefined): string {
   return (sections ?? [])
     .map((section) => section.instructions)
@@ -187,7 +209,10 @@ export function RecipeEditForm({
     const derivedTotalTime =
       formData.total_time ??
       (typeof formData.prep_time === "number" ? formData.prep_time : null);
-    const recipeToSave = withoutDefaultSection(formData, defaultTitle);
+    const recipeToSave = withoutDefaultSection(
+      withoutBlankIngredients(formData),
+      defaultTitle
+    );
     const formWithDerivedTotal = {
       ...recipeToSave,
       description: tidyInstructions(recipeToSave.description),

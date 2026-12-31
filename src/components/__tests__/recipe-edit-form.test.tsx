@@ -163,4 +163,26 @@ describe("RecipeEditForm", () => {
       { title: "Saus", instructions: "1. Meng pepper.", ingredients: [{ name: "Pepper" }] },
     ]);
   });
+
+  it("saves a section with only steps and leaves out blank ingredient rows", async () => {
+    const handleSave = vi.fn().mockResolvedValue(undefined);
+    const blank = { id: "ing-2", name: "", amount: null, unit: null };
+    const sections = [
+      { id: "s1", title: "Soep", instructions: "1. Kook.", ingredients: baseRecipe.ingredients },
+      { id: "s2", title: "Afwerking", instructions: "1. Serveer.", ingredients: [blank] },
+    ];
+    render(
+      <RecipeEditForm
+        recipe={{ ...baseRecipe, sections, ingredients: [...baseRecipe.ingredients, blank] }}
+        onSave={handleSave}
+        standalone
+      />
+    );
+    fireEvent.click(screen.getByText("saveChanges"));
+
+    await waitFor(() => expect(handleSave).toHaveBeenCalledOnce());
+    const saved = handleSave.mock.calls[0][0];
+    expect(saved.ingredients).toEqual(baseRecipe.ingredients);
+    expect(saved.sections[1]).toMatchObject({ title: "Afwerking", ingredients: [] });
+  });
 });

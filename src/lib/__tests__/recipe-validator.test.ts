@@ -249,11 +249,22 @@ describe("RecipeValidator.validateAndNormalizeSections", () => {
     expect(errors).toContain("Section 1 instructions are required");
   });
 
-  it("pushes error when ingredients array is empty", () => {
+  it("pushes error when no section has ingredients", () => {
     const errors: string[] = [];
     const section = { ...validSection, ingredients: [] };
     RecipeValidator.validateAndNormalizeSections([section], errors);
-    expect(errors).toContain("Section 1 must include at least one ingredient");
+    expect(errors).toEqual(["At least one ingredient is required"]);
+  });
+
+  it("allows a section with only steps", () => {
+    const errors: string[] = [];
+    const serving = { ...validSection, id: "s2", ingredients: [] };
+    const result = RecipeValidator.validateAndNormalizeSections(
+      [validSection, serving],
+      errors,
+    );
+    expect(errors).toEqual([]);
+    expect(result[1].ingredients).toEqual([]);
   });
 
   it("pushes error for invalid ingredient inside section", () => {
